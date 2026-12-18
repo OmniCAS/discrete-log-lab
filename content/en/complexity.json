@@ -1,0 +1,126 @@
+{
+  "title": "Discrete Logarithm Asymptotic Complexity Ranking Ladder",
+  "subtitle": "Ordered by asymptotic runtime from fastest to slowest, separating structural traps, quantum HSP, finite-field sieves, and generic √ℓ bounds.",
+  "rows": [
+    {
+      "tier": 1,
+      "id": "anomalous-smart",
+      "group": "ec",
+      "name": "Smart–Satoh–Araki Anomalous Curve p-adic Logarithm",
+      "time": "O((\\log p)^3)",
+      "space": "O(\\log p)",
+      "model": "Proved deterministic (Anomalous #E(𝔽_p) = p trap only)",
+      "highlight": false
+    },
+    {
+      "tier": 2,
+      "id": "shor-2d-dlog",
+      "group": "quantum",
+      "name": "Shor 2D Hidden Subgroup Quantum DLog (Fp* & ECDLP)",
+      "time": "O((\\log p)^3) \\text{ (BQP 量子)}",
+      "space": "O(\\log p) \\text{ 逻辑比特}",
+      "model": "Fault-tolerant quantum BQP (2D-QFT / Regev LLL)",
+      "highlight": false
+    },
+    {
+      "tier": 3,
+      "id": "ffs-quasi-poly",
+      "group": "fqn",
+      "name": "BGJT / Kleinjung–Wesolowski Quasi-Polynomial Descent",
+      "time": "(n \\log q)^{O(\\log n)}",
+      "space": "n^{O(\\log n)}",
+      "model": "Proved quasi-polynomial (Small-char 𝔽_{q^n}^* only)",
+      "highlight": false
+    },
+    {
+      "tier": 4,
+      "id": "pohlig-hellman",
+      "group": "fp",
+      "name": "Pohlig–Hellman Subgroup Decomposition + CRT",
+      "time": "O(\\sum e_i(\\log \\ell + \\sqrt{q_i}))",
+      "space": "O(1)",
+      "model": "Proved deterministic (governed by largest prime factor q_i | ℓ)",
+      "highlight": false
+    },
+    {
+      "tier": 5,
+      "id": "nfs-dl",
+      "group": "fp",
+      "name": "Number Field Sieve for Discrete Logs (NFS-DL)",
+      "time": "L_p[1/3, (64/9)^{1/3}]",
+      "space": "L_p[1/3, (8/9)^{1/3}]",
+      "model": "Heuristic subexponential (Fastest classical on 𝔽_p^*, c ≈ 1.923)",
+      "highlight": false
+    },
+    {
+      "tier": 5,
+      "id": "mov-frey-ruck",
+      "group": "ec",
+      "name": "MOV / Frey–Rück Weil–Tate Pairing Reduction",
+      "time": "L_{q^k}[1/3, c]",
+      "space": "L_{q^k}[1/3, c']",
+      "model": "Pairing reduction to 𝔽_{q^k}^* (small embedding degree k only)",
+      "highlight": false
+    },
+    {
+      "tier": 6,
+      "id": "index-calculus",
+      "group": "fp",
+      "name": "Prime-Field Rational Index Calculus",
+      "time": "L_p[1/2, \\sqrt{2}]",
+      "space": "L_p[1/2, 1/\\sqrt{2}]",
+      "model": "Heuristic subexponential (2D rational basis + mod p-1 elimination)",
+      "highlight": false
+    },
+    {
+      "tier": 7,
+      "id": "pollard-kangaroo",
+      "group": "fp",
+      "name": "Pollard Kangaroo (Bounded-Interval Lambda Method)",
+      "time": "\\mathbb{E}[2\\sqrt{b - a}]",
+      "space": "O(1)",
+      "model": "Randomized generic group (bounded interval x ∈ [a, b])",
+      "highlight": false
+    },
+    {
+      "tier": 8,
+      "id": "pollard-rho-dl",
+      "group": "fp",
+      "name": "Pollard rho Discrete Logarithm (Distinguished Points)",
+      "time": "\\mathbb{E}[\\sqrt{\\pi \\ell / 2}]",
+      "space": "O(1)",
+      "model": "Randomized generic group (matches Shoup–Nechaev Ω(√ℓ) bound)",
+      "highlight": false
+    },
+    {
+      "tier": 8,
+      "id": "ecdlp-rho",
+      "group": "ec",
+      "name": "Elliptic-Curve Pollard rho (±P Negation Classes)",
+      "time": "\\mathbb{E}[\\sqrt{\\pi \\ell / 4}]",
+      "space": "O(1)",
+      "model": "Randomized generic group (Best classical on prime-order E(𝔽_p))",
+      "highlight": false
+    },
+    {
+      "tier": 9,
+      "id": "bsgs",
+      "group": "fp",
+      "name": "Shanks Baby-Step Giant-Step (BSGS Hash Table)",
+      "time": "\\Theta(\\sqrt{\\ell})",
+      "space": "\\Theta(\\sqrt{\\ell})",
+      "model": "100% deterministic generic group (strict worst-case bound)",
+      "highlight": false
+    },
+    {
+      "tier": 10,
+      "id": "trial-multiplication",
+      "group": "fp",
+      "name": "Trial Multiplication",
+      "time": "O(\\ell)",
+      "space": "O(1)",
+      "model": "100% deterministic (linear exhaustive baseline)",
+      "highlight": false
+    }
+  ]
+}

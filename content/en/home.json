@@ -1,0 +1,38 @@
+{
+  "kicker": "Algebraic Cryptanalysis & Protocol Lab · Twin Pillar Site",
+  "title": "Discrete Logarithms & Diffie–Hellman Key Exchange",
+  "lead": "Given a public cyclic group $G = \\langle g \\rangle$ and $h = g^x$, forward exponentiation takes $O(\\log \\ell)$ group operations, whereas inverting $x$ spans generic square-root collision, smooth-subgroup CRT lifting, subexponential number-field sieves, and 2D quantum Fourier interference.",
+  "actions": [
+    {
+      "label": "System Panorama Map",
+      "href": "#/map",
+      "primary": true
+    },
+    {
+      "label": "Algorithms & Complexity Ladder",
+      "href": "#/algorithms?view=complexity"
+    },
+    {
+      "label": "DH Protocol & Attack Sandbox",
+      "href": "#/dh"
+    },
+    {
+      "label": "Dual-Stack Live Lab",
+      "href": "#/lab"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Structural Duality with Integer Factoring",
+      "body": "RSA hides the prime factorization of $\\mathbb{Z}/N\\mathbb{Z}$; Diffie–Hellman publishes the group and hides the scalar exponent. Over prime fields both hit the identical $L_p[1/3, (64/9)^{1/3}]$ sieve wall, and both collapse under quantum Abelian HSP."
+    },
+    {
+      "title": "Why Group Selection Determines Survival",
+      "body": "Smooth-order groups fall in milliseconds to Pohlig–Hellman; shared primes fall to Logjam precomputation; trace-1 anomalous curves collapse in $O(\\log^3 p)$ via Smart's $p$-adic logarithm; prime-order ordinary curves hold the $\\Omega(\\sqrt{\\ell})$ generic bound."
+    },
+    {
+      "title": "Browser BigInt + Recall GPU/Julia Execution",
+      "body": "Every mechanism pairs rigorous bilingual mathematics and stepped examples with live solvers: exact `BigInt` Web Workers in the browser plus RTX 2080 Ti `CuPy` GPU and 32-thread `Julia` SIMD 2D-Shor simulators on Recall."
+    }
+  ]
+}

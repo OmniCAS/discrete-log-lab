@@ -1,0 +1,26 @@
+{
+  "template": "algorithm-deep-dive",
+  "slug": "discrete-log-lab",
+  "repository": "OmniCAS/discrete-log-lab",
+  "sister": {
+    "intFac": "https://int-fac.lookeng.cn",
+    "crypt": "https://crypt.lookeng.cn"
+  },
+  "checkedAt": "2026-12-18",
+  "brand": {
+    "zh": {
+      "name": "离散对数与密钥交换",
+      "subtitle": "DH 协议与群陷门 · 算法与复杂度 · 量子与在线实验",
+      "footer": "OmniCAS · 离散对数与密钥交换知识库"
+    },
+    "en": {
+      "name": "Discrete Log & Key Exchange",
+      "subtitle": "DH Trapdoors · DLP Algorithms & Complexity · Quantum & Live Lab",
+      "footer": "OmniCAS · Discrete Logarithm & DH Lab"
+    }
+  },
+  "lean": {
+    "dir": "lean",
+    "defaultBranch": "main"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "kicker": "代数密码分析与协议实验室 · 对偶姊妹站",
+  "title": "离散对数与 Diffie–Hellman 密钥交换",
+  "lead": "给定公开循环群 $G = \\langle g \\rangle$ 与群元素 $h = g^x$，正向用平方-乘只需 $O(\\log \\ell)$ 次群运算，反向求指数 $x$ 却横跨通用群平方根碰撞、光滑子群分解、数域筛亚指数线性代数与量子二维傅里叶干涉四个截然不同的数学世界。",
+  "actions": [
+    {
+      "label": "全景体系导图",
+      "href": "#/map",
+      "primary": true
+    },
+    {
+      "label": "算法与复杂度天梯",
+      "href": "#/algorithms?view=complexity"
+    },
+    {
+      "label": "DH 协议与攻击沙盒",
+      "href": "#/dh"
+    },
+    {
+      "label": "双端在线实验台",
+      "href": "#/lab"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "与整数分解的结构对偶",
+      "body": "RSA 隐藏环 $\\mathbb{Z}/N\\mathbb{Z}$ 的素因子分解；DH 公开群结构而隐藏指数。两者在素域上共享因子基光滑筛与 $L_p[1/3, (64/9)^{1/3}]$ 复杂度同源墙，在量子层统一于阿贝尔隐子群问题。"
+    },
+    {
+      "title": "为什么群的选择决定生死",
+      "body": "光滑阶群被 Pohlig–Hellman 拆成微小子群秒破；固定素数被 Logjam 预计算矩阵摊平；迹为 $1$ 的反常椭圆曲线被 $p$-进形式群对数在 $O(\\log^3 p)$ 多项式时间击穿；唯有大素数阶普通曲线守住 $\\Omega(\\sqrt{\\ell})$ 经典下界。"
+    },
+    {
+      "title": "浏览器 + Recall GPU/Julia 双栈实跑",
+      "body": "全部 12 类核心算法均配备中英双语推导、步进算例与精确验证：浏览器端支持 `BigInt` 异步求解与状态向量模拟，服务器端支持 RTX 2080 Ti `CuPy` GPU 与 `Julia` 32 核二维 Shor QFT 模拟。"
+    }
+  ]
+}

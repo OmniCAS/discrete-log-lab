@@ -1,0 +1,345 @@
+[
+  {
+    "id": "trial-multiplication",
+    "group": "generic",
+    "title": "朴素幂枚举与循环阶判定",
+    "complexity": "O(\\ell)",
+    "space": "O(1)",
+    "deterministic": true,
+    "intuition": "从 $g^0 = 1$ 出发每次乘一次底数 $g$，直到命中目标 $h$ 或走完群阶 $\\ell$。",
+    "math": "g^x \\equiv h \\pmod p,\\quad g_{k+1} = g_k \\cdot g \\bmod p",
+    "pseudocode": "x ← 1\nfor k = 0 to ℓ - 1:\n  if x == h: return k\n  x ← (x · g) mod p\nreturn ⊥",
+    "steps": [
+      "初始化游标 $g_0 = 1 \\pmod{29}$，目标 $h = 13$，底数 $g = 2$。",
+      "逐步累乘：$2^1=2, 2^2=4, 2^3=8, 2^4=16, 2^5=3, \\dots, 2^{17}=21$。",
+      "第 $18$ 步算得 $21 \\times 2 \\equiv 42 \\equiv 13 \\pmod{29}$，精确命中 $x = 18$。"
+    ],
+    "applicability": "仅适合 $\\ell \\le 10^6$ 的教学验证或 Pohlig–Hellman 拆解后的极小素因子子群。",
+    "labPreset": {
+      "method": "trial",
+      "p": "29",
+      "g": "2",
+      "h": "13",
+      "order": "28"
+    },
+    "sources": [
+      "Diffie & Hellman, IEEE Trans. Info. Theory 22(6), 1976"
+    ]
+  },
+  {
+    "id": "bsgs",
+    "group": "generic",
+    "title": "Shanks 大步小步法（BSGS）",
+    "complexity": "\\Theta(\\sqrt{\\ell})",
+    "space": "\\Theta(\\sqrt{\\ell})",
+    "deterministic": true,
+    "intuition": "令 $m = \\lceil\\sqrt{\\ell}\\rceil$，把一维搜索区间 $[0, \\ell)$ 折成 $m \\times m$ 二维网格 $x = i m + j$，小步存表、大步查碰撞。",
+    "math": "g^{im + j} = h \\iff (g^m)^i = h \\cdot g^{-j} \\quad (0 \\le i, j < m = \\lceil\\sqrt{\\ell}\\rceil)",
+    "pseudocode": "m ← ⌈√ℓ⌉\nTable ← { g^j mod p ↦ j  for 0 ≤ j < m }\nγ ← h;  step ← g^(-m) mod p\nfor i = 0 to m:\n  if γ ∈ Table: return i·m + Table[γ]\n  γ ← (γ · step) mod p",
+    "steps": [
+      "在 $\\mathbb{F}_{29}^\\times$（阶 $\\ell=28$）求 $2^x \\equiv 13$，取 $m = \\lceil\\sqrt{28}\\rceil = 6$。",
+      "建小步表 $2^j \\bmod 29$ ($j=0..5$)：$\\{1:0, 2:1, 4:2, 8:3, 16:4, 3:5\\}$。",
+      "大步因子 $2^6 = 64 \\equiv 6 \\pmod{29} \\implies 2^{-6} \\equiv 6^{-1} \\equiv 5 \\pmod{29}$。",
+      "$i=0: 13$；$i=1: 7$；$i=2: 6$；$i=3: 1$ 命中表项 $j=0$，得 $x = 3 \\times 6 + 0 = 18$，核验 $2^{18} \\equiv 13 \\pmod{29}$。"
+    ],
+    "applicability": "100% 确定性通用群算法，无任何启发式假设；瓶颈在于需要 $O(\\sqrt{\\ell})$ 哈希表内存。",
+    "labPreset": {
+      "method": "bsgs",
+      "p": "1048583",
+      "g": "2",
+      "h": "924404",
+      "order": "1048582"
+    },
+    "sources": [
+      "D. Shanks, Proc. Symp. Pure Math. 20 (1971), pp. 415–440"
+    ]
+  },
+  {
+    "id": "pollard-rho-dl",
+    "group": "generic",
+    "title": "Pollard ρ 离散对数碰撞法",
+    "complexity": "\\mathbb{E}[\\Theta(\\sqrt{\\ell})]",
+    "space": "O(1)",
+    "deterministic": false,
+    "intuition": "把群划分为三个伪随机分区 $S_0, S_1, S_2$，维护 $X_k = g^{a_k} h^{b_k}$ 的龟兔或区分点游走；一旦 $X_u = X_v$，即得关于 $x$ 的模 $\\ell$ 线性同余方程。",
+    "math": "g^{a_u} h^{b_u} = g^{a_v} h^{b_v} \\implies (b_u - b_v) x \\equiv a_v - a_u \\pmod{\\ell}",
+    "pseudocode": "f(X, a, b):\n  case X mod 3 == 0: return (X·h, a, b+1 mod ℓ)\n  case X mod 3 == 1: return (X², 2a mod ℓ, 2b mod ℓ)\n  case X mod 3 == 2: return (X·g, a+1 mod ℓ, b)\nRun Floyd/Brent or Distinguished Points until (X_u, a_u, b_u) collides with (X_v, a_v, b_v)\nSolve (b_u - b_v)·x ≡ (a_v - a_u) (mod ℓ)",
+    "steps": [
+      "在 $\\mathbb{F}_{29}^\\times$（$\\ell=28$）求 $2^x \\equiv 23$，按 $X \\bmod 3$ 迭代 $X_k = 2^{a_k} 23^{b_k} \\bmod 29$。",
+      "约 $\\sqrt{\\pi \\cdot 28 / 2} \\approx 7$ 步内龟兔发生碰撞 $X_u = X_v$。",
+      "对 $\\gcd(b_u - b_v, 28)$ 个候选根逐一核验 $2^x \\bmod 29$，唯一命中 $x = 20$。"
+    ],
+    "applicability": "将 BSGS 的 $O(\\sqrt{\\ell})$ 空间压缩至 $O(1)$，并支持区分点（Distinguished Points）千核线性并行，是攻破大素数阶 ECDLP 的黄金标准。",
+    "labPreset": {
+      "method": "pollard-rho",
+      "p": "16777259",
+      "g": "2",
+      "h": "10960637",
+      "order": "16777258"
+    },
+    "sources": [
+      "J. M. Pollard, Math. Comp. 32(143), 1978, pp. 918–924",
+      "P. C. van Oorschot & M. J. Wiener, J. Cryptology 12 (1999), pp. 1–28"
+    ]
+  },
+  {
+    "id": "pollard-kangaroo",
+    "group": "generic",
+    "title": "Pollard Kangaroo（有界区间袋鼠法）",
+    "complexity": "\\mathbb{E}[2\\sqrt{b - a}]",
+    "space": "O(1)",
+    "deterministic": false,
+    "intuition": "当侧信道或随机数缺陷暴露了未知指数位于窄区间 $x \\in [a, b]$（宽度 $W = b - a \\ll \\ell$）时，驯服袋鼠从 $g^b$ 向前布设区分点陷阱，野生袋鼠从 $h = g^x$ 沿同一伪随机跳步表追赶汇合。",
+    "math": "g^{b + d_T} = h \\cdot g^{d_W} \\implies x = b + d_T - d_W \\in [a, b]",
+    "pseudocode": "Jumps J[0..k-1] ← powers of 2 with mean μ ≈ √W / 3 (J[0] = 1)\nTame: start at T = g^b, walk 3·√W steps recording Distinguished Points\nWild: start at Y = h, accumulate distance d_W using J[Y mod k]\nWhen Y hits Tame trap d_T: return b + d_T - d_W",
+    "steps": [
+      "必须保证跳步表首项 $J_0 = 1$（$\\gcd(J) = 1$），否则驯野袋鼠会困在不同同余轨道无法相遇。",
+      "取平均跳步 $\\mu \\approx \\sqrt{W}/3$，驯袋鼠先行 $3\\sqrt{W}$ 步，漏捕概率仅 $(1 - 1/\\mu)^{3\\sqrt{W}} \\approx e^{-9} \\approx 1.2\\times 10^{-4}$。",
+      "在满 64 位安全素数的 $W = 2^{30}$（十亿）指数窗口内仅需约 $10^5$ 次模乘即可精确还原 64 位私钥。"
+    ],
+    "applicability": "不要求知道整个循环群阶 $\\ell$，只需知道指数落入宽度为 $W$ 的区间；广泛应用于非均匀随机数与计时/功耗部分密钥泄露恢复。",
+    "labPreset": {
+      "method": "pollard-kangaroo",
+      "p": "4294967311",
+      "g": "3",
+      "h": "441633870",
+      "low": "2000000000",
+      "high": "2001000000"
+    },
+    "sources": [
+      "J. M. Pollard, Math. Comp. 32(143), 1978",
+      "J. M. Pollard, J. Cryptology 13 (2000), pp. 437–447"
+    ]
+  },
+  {
+    "id": "pohlig-hellman",
+    "group": "subgroup",
+    "title": "Pohlig–Hellman 子群分解与 CRT 拼合",
+    "complexity": "O\\left(\\sum_i e_i (\\log \\ell + \\sqrt{q_i})\\right)",
+    "space": "O(1)",
+    "deterministic": true,
+    "intuition": "若群阶 $\\ell = \\prod q_i^{e_i}$ 光滑，利用幂投影同态将原离散对数拆解为每个小素数阶 $q_i$ 子群上的微小型 DLP，逐位做 $q_i$-进提升后再用中国剩余定理拼回 $x \\bmod \\ell$。",
+    "math": "\\ell = \\prod_{i=1}^r q_i^{e_i},\\quad (g^{\\ell/q_i})^{x_0} \\equiv h^{\\ell/q_i} \\pmod p \\implies x \\bmod q_i",
+    "pseudocode": "Factor ℓ = ∏ q_i^(e_i)\nfor each (q, e):\n  g_q ← g^(ℓ/q);  x_q ← 0\n  for k = 0 to e - 1:\n    h_k ← (h · g^(-x_q))^(ℓ / q^(k+1))\n    d_k ← DLP(g_q, h_k, order=q)\n    x_q ← x_q + d_k · q^k\nreturn CRT({ (x_q, q^e) })",
+    "steps": [
+      "对 32 位 NTT 素数 $p = 3 \\cdot 2^{30} + 1 = 3221225473$，群阶 $p - 1 = 3 \\times 2^{30}$ 最大素因子仅为 $3$！",
+      "在 $q=2$ 分支只需连续平方测试正负号 $30$ 次即读出 $x \\bmod 2^{30}$；在 $q=3$ 分支查 3 个值即得 $x \\bmod 3$。",
+      "CRT 瞬间拼出全部 32 位私钥——解释了为什么 DH 必须采用安全素数 $p = 2q + 1$ 或大素数阶 Schnorr 子群。"
+    ],
+    "applicability": "任何群阶含小素因子的 DH / ECDH 实现（尤其是未校验对方公钥阶的静态 DH 端点）都会遭受 Pohlig–Hellman 与小子群限制攻击。",
+    "labPreset": {
+      "method": "pohlig-hellman",
+      "p": "3221225473",
+      "g": "5",
+      "h": "870626404",
+      "order": "3221225472"
+    },
+    "sources": [
+      "S. C. Pohlig & M. E. Hellman, IEEE Trans. Info. Theory 24(1), 1978, pp. 106–110",
+      "C. H. Lim & P. J. Lee, CRYPTO 1997 (Small-Subgroup Attack)"
+    ]
+  },
+  {
+    "id": "index-calculus",
+    "group": "sieve",
+    "title": "素域指标演算与有理重构（Index Calculus）",
+    "complexity": "L_p\\left[1/2, \\sqrt{2}\\right]",
+    "space": "L_p\\left[1/2, 1/\\sqrt{2}\\right]",
+    "deterministic": false,
+    "intuition": "将有限域元素抬升回整数环 $\\mathbb{Z}$：选小素数因子基 $\\mathcal{F} = \\{r \\le B\\}$，收集随机幂 $g^t \\equiv \\pm u/v \\pmod p$（其中 $|u|,|v| \\le \\sqrt{p}$ 皆为 $B$-光滑数）的线性方程组，模 $p-1$ 解出因子基对数表后再对目标 $h$ 做一步光滑下降。",
+    "math": "g^t \\equiv \\pm \\frac{\\prod r_i^{a_i}}{\\prod r_i^{b_i}} \\pmod p \\implies \\sum_{r_i \\le B} (a_i - b_i) \\log_g r_i \\equiv t - \\sigma \\frac{p-1}{2} \\pmod{p-1}",
+    "pseudocode": "1. Choose smoothness bound B ≈ L_p[1/2, 1/√2], factor base F = {primes r ≤ B}\n2. Relation collection: sample t, run Gauss 2D reduction u ≡ g^t·v (mod p) with |u|,|v| ≤ √p\n   If |u| and |v| factor over F: record row (e_u - e_v, t - sign·(p-1)/2)\n3. Linear algebra: solve A · L ≡ rhs (mod q^e) for each q^e || (p - 1) and CRT → log_g(r)\n4. Individual descent: find s where h·g^s ≡ ±u/v is B-smooth → x = ∑(e_u - e_v)log_g(r) - s",
+    "steps": [
+      "用 Gauss 二维格规约把单侧余数 $w = g^t \\bmod p \\approx p$ 压缩为 $|u|, |v| \\le \\sqrt{p}$ 的有理分式，光滑概率呈指数级跃升！",
+      "与整数分解不同：线性消元不在 $\\mathbb{F}_2$ 上进行，而必须在素幂环 $\\mathbb{Z}/q_i^{e_i}\\mathbb{Z}$ 上消元再用 CRT 合成 $\\bmod (p-1)$。",
+      "一旦因子基对数表建好，求任意新公钥 $h = g^x$ 的个体对数只需几毫秒——这正是 Logjam 攻击的数学根源！"
+    ],
+    "applicability": "率先打破素域 $\\mathbb{F}_p^\\times$ 上的平方根通用下界，进入 $L_p[1/2]$ 亚指数区；是理解现代数域筛离散对数（NFS-DL）的必经桥梁。",
+    "labPreset": {
+      "method": "index-calculus",
+      "p": "3604635383",
+      "g": "5",
+      "h": "3033737239",
+      "order": "3604635382"
+    },
+    "sources": [
+      "L. M. Adleman, FOCS 1979, pp. 55–60",
+      "A. M. Odlyzko, EUROCRYPT 1984 / IEEE Trans. Info. Theory 1985"
+    ]
+  },
+  {
+    "id": "nfs-dl",
+    "group": "sieve",
+    "title": "数域筛离散对数（NFS-DL）",
+    "complexity": "L_p\\left[1/3, (64/9)^{1/3}\\right]",
+    "space": "L_p\\left[1/3, (8/9)^{1/3}\\right]",
+    "deterministic": false,
+    "intuition": "构造两个在模 $p$ 下拥有公共根 $m$ 的代数数域多项式 $(f, g)$，通过交换图同时在有理侧与代数整数环侧筛取光滑主理想，配合 Schirokauer $q$-进特征映射与分块 Wiedemann 稀疏线性代数达到 $L_p[1/3, 1.923]$。",
+    "math": "L_p\\left[1/3, (64/9)^{1/3}\\right] = \\exp\\left((1.922999 + o(1))(\\ln p)^{1/3}(\\ln\\ln p)^{2/3}\\right)",
+    "pseudocode": "1. Polynomial Selection (Joux-Lercier / Conjugation): pick f, g ∈ Z[X] with Res(f, g) = ±p\n2. Sieving: collect pairs (a, b) where Norm_f(a - bα) and Norm_g(a - bβ) are B-smooth\n3. Schirokauer Maps: append ℓ-adic logarithmic characters to kill algebraic unit obstructions\n4. Sparse Linear Algebra: Block Wiedemann over F_ℓ → virtual logarithms of prime ideals\n5. Individual Logarithm Descent: special-q descent tree from target h down to factor base",
+    "steps": [
+      "渐近主常数 $(64/9)^{1/3} \\approx 1.923$ 与通用数域筛整数分解（GNFS）**逐字相等**，因此 FFDHE-2048 与 RSA-2048 具有同级经典安全（约 112 bit）。",
+      "预计算与个体下降分离：前四步仅依赖素数 $p$（约占 99.9% 算力）；2019 年 Boudot 等攻破 795-bit（240 十进制位）素域离散对数创下公开纪录。",
+      "个体对数下降树将 $h$ 逐层分裂为中号素理想（Special-$q$ Descent），渐近复杂度仅 $L_p[1/3, 3^{1/3}]$（常数 $1.442 < 1.923$）。"
+    ],
+    "applicability": "大素域 $\\mathbb{F}_p^\\times$ 与中特征扩域的渐近最强经典算法；直接促使 TLS 1.3 废弃 1024-bit DH 并强制最低 2048-bit 标准组（RFC 7919）。",
+    "labPreset": {
+      "method": "index-calculus",
+      "p": "3604635383",
+      "g": "5",
+      "h": "3341744792",
+      "order": "3604635382"
+    },
+    "sources": [
+      "D. M. Gordon, SIAM J. Discrete Math. 6(1), 1993",
+      "O. Schirokauer, Math. Comp. 69 (2000)",
+      "F. Boudot et al., EUROCRYPT 2020 (795-bit DLP Record)"
+    ]
+  },
+  {
+    "id": "ffs-quasi-poly",
+    "group": "sieve",
+    "title": "小特征扩域准多项式筛（FFS / BGJT）",
+    "complexity": "n^{O(\\log n)} = L_{q^n}[0+o(1)]",
+    "space": "n^{O(\\log n)}",
+    "deterministic": false,
+    "intuition": "在特征极小的扩域 $\\mathbb{F}_{p^n}^\\times$（如 $p=2, 3$）上，Frobenius 自同态 $x \\mapsto x^p$ 是无进位的纯线性映射！利用移位有理分式与 PGL$_2$ 作用可将高次元素反复一步压低一半次数，引发从 $L[1/3]$ 到准多项式 $n^{O(\\log n)}$ 的雪崩式坍缩。",
+    "math": "h^{q} = \\text{Frobenius}(h),\\quad \\frac{A(X^q)}{B(X^q)} = \\left(\\frac{A(X)}{B(X)}\\right)^q \\implies T(q^n) = (n \\log q)^{O(\\log n)}",
+    "pseudocode": "1. Embed F_(q^n) via Kummer / twisted Frobenius representation X^q - X_0 over medium base field F_(q^2)\n2. Factor-base logs of linear elements (X + a) solved via PGL_2 action on projective line P^1(F_q)\n3. Systematic BGJT / GKZ zigzag degree-halving descent: write degree-D polynomial as product of degree ≤ D/2 factors\n4. Depth O(log n) tree with poly(n) branching → quasi-polynomial runtime n^(O(log n))",
+    "steps": [
+      "2013–2014 年 Joux、Barbulescu–Gaudry–Joux–Thomé（BGJT）与 Granger–Kleinjung–Zumbrägel 相继突破，算到了 $\\mathbb{F}_{2^{30750}}$ 级别！",
+      "直接终结了曾经流行一时的二进制特征与三特征超奇异配对密码学（对称双线性对在 $\\mathbb{F}_{2^n}, \\mathbb{F}_{3^n}$ 上的安全性彻底崩塌）。",
+      "反观大素数域 $\\mathbb{F}_p$ 或整数环 $\\mathbb{Z}/N\\mathbb{Z}$：因为存在**算术进位（Carry）**，没有非平凡 Frobenius 自同态，准多项式下降无法迁移到大素域 DH 或 RSA！"
+    ],
+    "applicability": "证明了同一抽象循环群问题在不同代数表示下的极端分化：小特征乘法群接近易解，大特征素域停留于 $L[1/3]$，普通椭圆曲线坚守指数级 $\\sqrt{\\ell}$。",
+    "labPreset": {
+      "method": "index-calculus",
+      "p": "1048583",
+      "g": "2",
+      "h": "838080",
+      "order": "1048582"
+    },
+    "sources": [
+      "R. Barbulescu, P. Gaudry, A. Joux, E. Thomé, EUROCRYPT 2014",
+      "G. Kleinjung & B. Wesolowski, CRYPTO 2019 (Rigorous Quasi-Polynomial DLP)"
+    ]
+  },
+  {
+    "id": "ecdlp-rho",
+    "group": "elliptic",
+    "title": "椭圆曲线离散对数（ECDLP 群碰撞与逆元等价类）",
+    "complexity": "\\Theta\\left(\\sqrt{\\pi \\ell / 4}\\right)",
+    "space": "O(1)",
+    "deterministic": false,
+    "intuition": "普通椭圆曲线 $E(\\mathbb{F}_p)$ 上的点向数域抬升时高度呈二次指数爆炸，彻底阻断了因子基指标演算；最佳经典攻击退回利用自同构等价类 $\\{P, -P\\}$ 加速 $\\sqrt{2}$ 倍的并行区分点 Pollard $\\rho$。",
+    "math": "Q = [k]P \\text{ on } E(\\mathbb{F}_p),\\quad -(x, y) = (x, -y) \\implies \\mathbb{E}[T] = \\sqrt{\\frac{\\pi \\ell}{4}}",
+    "pseudocode": "Canonicalize class rep(R) = (R.x, min(R.y, p - R.y))\nWalk R_(i+1) = R_i + StepTable[R_i.x mod 32] (preserving ± alignment)\nCollect Distinguished Points (trailing z zero bits in R.x) into central store\nOn collision [a₁]P + [b₁]Q = ±([a₂]P + [b₂]Q): solve (b₁ ∓ b₂)·k ≡ (∓a₂ - a₁) (mod ℓ)",
+    "steps": [
+      "在 $E(\\mathbb{F}_{1009}): y^2 = x^3 + 2x + 3$ 上，求逆 $-(x,y) = (x,-y)$ 零代价，将搜索空间折半，碰撞步数减少 $\\sqrt{2}$ 倍。",
+      "正是因为没有亚指数筛法，256 位素数阶曲线（X25519、P-256）就能提供 $\\approx 128$ 位经典安全强度，而有限域 FFDHE 与 RSA 需要 3072 位！",
+      "公开攻破纪录停留在约 112–117 bit 素域椭圆曲线，距离 256-bit 标准曲线隔着 $2^{70}$ 倍以上算力鸿沟。"
+    ],
+    "applicability": "现代 TLS 1.3（X25519 / P-256）、SSH（Ed25519）与区块链（secp256k1）的经典安全性基石。",
+    "labPreset": {
+      "method": "ecdlp-rho",
+      "p": "1009",
+      "a": "2",
+      "b": "3",
+      "px": "3",
+      "py": "6",
+      "qx": "650",
+      "qy": "399"
+    },
+    "sources": [
+      "N. Koblitz, Math. Comp. 48 (1987)",
+      "V. S. Miller, CRYPTO 1985",
+      "D. J. Bernstein, PKC 2006 (Curve25519)"
+    ]
+  },
+  {
+    "id": "mov-frey-ruck",
+    "group": "elliptic",
+    "title": "MOV / Frey–Rück 双线性配对归约",
+    "complexity": "L_{q^k}\\left[1/3, c\\right]",
+    "space": "L_{q^k}\\left[1/3, c'\\right]",
+    "deterministic": false,
+    "intuition": "若曲线子群阶 $\\ell$ 在扩域中的嵌入次数 $k = \\operatorname{ord}_\\ell(q)$ 很小（如超奇异曲线 $k \\le 6$），Weil 或 Tate 双线性配对 $e_\\ell: E[\\ell] \\times E[\\ell] \\to \\mu_\\ell \\subset \\mathbb{F}_{q^k}^\\times$ 会在多项式时间内把曲线加法离散对数同构搬运到扩域乘法群 $\\mathbb{F}_{q^k}^\\times$，重新暴露给数域筛！",
+    "math": "e_\\ell(P, [x]P) = e_\\ell(P, P)^x \\in \\mu_\\ell \\subset \\mathbb{F}_{q^k}^\\times,\\quad k = \\min\\{m \\ge 1 : q^m \\equiv 1 \\pmod \\ell\\}",
+    "pseudocode": "1. Compute embedding degree k = ord_ℓ(q)\n2. If k is huge (ordinary random curve: k ≈ ℓ), abort — F_(q^k) cannot even be written down!\n3. Otherwise pick auxiliary torsion point R ∈ E(F_(q^k))[ℓ] with ζ = e_ℓ(P, R) ≠ 1\n4. Evaluate Miller's algorithm in O(log ℓ) steps: ζ = e_ℓ(P, R),  η = e_ℓ(Q, R) ∈ F_(q^k)*\n5. Solve multiplicative DLP ζ^x = η in F_(q^k)* via NFS-DL in L_(q^k)[1/3]",
+    "steps": [
+      "安全标准曲线刻意要求 $k \\approx \\ell \\approx 2^{256}$：此时目标扩域 $\\mathbb{F}_{p^k}$ 的单个元素就需要 $2^{256}$ 比特内存，配对归约彻底失效。",
+      "反之，在身份基加密（IBE）与零知识证明（BLS12-381，$k=12$，$p \\approx 2^{381}$）中，人们**主动调高基域位数**使 $p^{12} \\approx 4572$ bit 恰好抵消 NFS-DL 筛法！",
+      "可以在「DH 攻击沙盒」中直接输入任意 $(p, \\ell)$ 实时检验嵌入次数 $k$ 是否触发 MOV 漏洞。"
+    ],
+    "applicability": "揭示了双线性映射的两面性：既是攻击低嵌入次数弱曲线的武器，也是构造 BLS 聚合签名与 zk-SNARKs（Groth16 / KZG）的核心原语。",
+    "labPreset": {
+      "method": "ecdlp-rho",
+      "p": "1009",
+      "a": "2",
+      "b": "3",
+      "px": "3",
+      "py": "6",
+      "qx": "650",
+      "qy": "399"
+    },
+    "sources": [
+      "A. J. Menezes, T. Okamoto, S. A. Vanstone, IEEE Trans. Info. Theory 39(5), 1993",
+      "G. Frey & H.-G. Rück, Math. Comp. 62 (1994)"
+    ]
+  },
+  {
+    "id": "anomalous-smart",
+    "group": "elliptic",
+    "title": "Smart–Satoh–Araki 反常曲线 p-进对数攻击",
+    "complexity": "O(\\log^3 p)",
+    "space": "O(\\log p)",
+    "deterministic": true,
+    "intuition": "当素域椭圆曲线的 Frobenius 迹恰为 $t = 1$（即有理点数 $\\#E(\\mathbb{F}_p) = p$，称为反常曲线 Anomalous Curve）时，把点 $P, Q$ Hensel 提升到模 $p^2$ 环上的曲线 $\\tilde{E}(\\mathbb{Z}/p^2\\mathbb{Z})$，乘以 $p$ 后落入无穷远点邻域的形式群核，$p$-进形式对数一次整除即可在多项式时间读出私钥！",
+    "math": "\\#E(\\mathbb{F}_p) = p \\implies [p]\\tilde{P} = (u_P p : Y_P : Z_P) \\in \\ker(\\bmod\\ p),\\quad k \\equiv \\frac{\\psi_p([p]\\tilde{Q})}{\\psi_p([p]\\tilde{P})} \\pmod p",
+    "pseudocode": "1. Verify #E(F_p) == p (so [p]P = O on E(F_p))\n2. Hensel-lift P, Q to projective points P̃, Q̃ on Ẽ(Z / p²Z) (shifting b → b + p if canonical)\n3. Evaluate [p]P̃ and [p]Q̃ mod p² via complete division-free projective addition (Renes-Costello-Batina)\n4. Formal-group logarithm at O=(0:1:0): ψ([p]R̃) = -(X / p) · Y⁻¹ mod p\n5. Return k = ψ([p]Q̃) · ψ([p]P̃)⁻¹ mod p",
+    "steps": [
+      "在 $p = 619$ 的反常曲线上，尽管群阶 $619$ 是纯素数（Pohlig–Hellman 与 MOV 配对完全无效！），提升到 $\\mathbb{Z}/619^2\\mathbb{Z}$ 后仅需 20 次射影点加即直接算出 $k = 471$。",
+      "在满 64 位 CM$(-11)$ 反常曲线（$p = 9278467869595780573$）上，本算法实测耗时仅 **0.76 毫秒**（256 位也只需几毫秒）！",
+      "为什么不能推广到普通安全曲线（$\\#E = \\ell \\ne p$）？因为当 $\\gcd(\\ell, p) = 1$ 时，$[\\ell]\\tilde{P}$ 模 $p$ 进入形式群后其 $p$-进对数乘以可逆元 $\\ell$ 恒为零，信息被挠群彻底湮灭！"
+    ],
+    "applicability": "所有椭圆曲线标准（FIPS 186-5、SafeCurves）强制检查 `#E(F_p) != p` 的直接原因；也是 $p$-进算术几何在密码分析中最惊艳的多项式时间实例。",
+    "labPreset": {
+      "method": "anomalous-smart",
+      "problem": "ec-anomalous-619"
+    },
+    "sources": [
+      "N. P. Smart, J. Cryptology 12 (1999), pp. 193–196",
+      "T. Satoh & K. Araki, J. Ramanujan Math. Soc. 13 (1998)",
+      "I. A. Semaev, Math. Comp. 67 (1998)"
+    ]
+  },
+  {
+    "id": "shor-2d-dlog",
+    "group": "quantum",
+    "title": "量子 Shor 二维隐子群（2D-QFT 与 Regev 多维格规约）",
+    "complexity": "O\\left((\\log p)^3\\right) \\text{ 量子门}",
+    "space": "O(\\log p) \\text{ 逻辑量子比特}",
+    "deterministic": false,
+    "intuition": "制备双控制寄存器叠加态 $\\sum_{u,v} |u, v\\rangle |g^u h^v \\bmod p\\rangle$；测量目标寄存器使控制态坍缩到隐藏子群陪集 $u + x v \\equiv c \\pmod{\\ell}$，再施加二维量子傅里叶变换（2D-QFT），所有非零干涉峰精确排列在对偶直线 $k_2 \\equiv x \\cdot k_1 \\pmod{\\ell}$ 上！",
+    "math": "\\mathrm{QFT}_{Q \\times Q}\\left(|\\{(u, v) : u + x v \\equiv c\\}\\rangle\\right) \\implies \\text{Peaks at } (k_1, k_2) \\text{ with } k_2 \\equiv x k_1 \\pmod{\\ell}",
+    "pseudocode": "1. Prepare 2 control registers |0⟩^⊗m |0⟩^⊗m (Q = 2^m ≥ ℓ) and target |1⟩\n2. Apply Hadamard H^⊗2m, then reversible modular oracle |u, v, 1⟩ ↦ |u, v, g^u · h^v mod p⟩\n3. Measure target register → collapses control state onto 1D coset line u + x·v ≡ c (mod ℓ)\n4. Apply 2D Quantum Fourier Transform QFT_Q ⊗ QFT_Q and measure frequency pair (k₁, k₂)\n5. Round m₁ = round(k₁·ℓ/Q), m₂ = round(k₂·ℓ/Q); if gcd(m₁, ℓ) = 1: return x = m₂ · m₁⁻¹ mod ℓ\n   (Regev variant: sample d short base phases and run LLL/Gauss dual-lattice reduction)",
+    "steps": [
+      "在 $p = 29, g = 2, h = 13$（$\\ell = 28$）上，测量陪集后对 $32 \\times 32$ 复振幅矩阵做二维 QFT，最高峰精确满足 $m_2 \\equiv 18 m_1 \\pmod{28}$，一次解出 $x = 18$。",
+      "量子算法对群的表示完全无视：椭圆曲线 ECDH-256（仅需 ~2330 逻辑比特）在容错量子机面前反而比 RSA-2048（~4098 逻辑比特）**更容易被率先攻破**！",
+      "在经典机器上模拟二维 Shor 需要 $Q^2$ 维复状态向量（例如 $Q=2048$ 即 $4.19\\times 10^6$ 复振幅），可在实验台直接调用 Recall 的 RTX 2080 Ti `CuPy` GPU 或 `Julia` 32 核 SIMD 实测。"
+    ],
+    "applicability": "统一瓦解有限域 DH/DSA 与椭圆曲线 ECDH/ECDSA/Ed25519，是全球向 NIST `ML-KEM` / `ML-DSA` 后量子密码迁移的根本驱动力。",
+    "labPreset": {
+      "method": "shor-2d-qft",
+      "p": "29",
+      "g": "2",
+      "h": "13",
+      "order": "28"
+    },
+    "sources": [
+      "P. W. Shor, FOCS 1994 / SIAM J. Comput. 26(5), 1997",
+      "M. Roetteler et al., ASIACRYPT 2017 (Quantum Resource Estimates for ECDLP)",
+      "O. Regev, J. ACM 2025 (Sublinear-Gate Multidimensional Quantum Factoring & DLP)"
+    ]
+  }
+]

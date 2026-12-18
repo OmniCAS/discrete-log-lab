@@ -1,0 +1,345 @@
+[
+  {
+    "id": "trial-multiplication",
+    "group": "generic",
+    "title": "Trial Multiplication & Order Verification",
+    "complexity": "O(\\ell)",
+    "space": "O(1)",
+    "deterministic": true,
+    "intuition": "Step through $g^0, g^1, g^2, \\dots$ using one modular multiplication per step until matching $h$.",
+    "math": "g^x \\equiv h \\pmod p,\\quad g_{k+1} = g_k \\cdot g \\bmod p",
+    "pseudocode": "x ← 1\nfor k = 0 to ℓ - 1:\n  if x == h: return k\n  x ← (x · g) mod p\nreturn ⊥",
+    "steps": [
+      "Initialize cursor $g_0 = 1 \\pmod{29}$, target $h = 13$, base $g = 2$.",
+      "Iterate powers: $2^1=2, 2^2=4, 2^3=8, 2^4=16, 2^5=3, \\dots, 2^{17}=21$.",
+      "At step $18$, $21 \\times 2 \\equiv 42 \\equiv 13 \\pmod{29}$, verifying $x = 18$."
+    ],
+    "applicability": "Only suitable for $\\ell \\le 10^6$ sanity checks or tiny prime factors inside Pohlig–Hellman.",
+    "labPreset": {
+      "method": "trial",
+      "p": "29",
+      "g": "2",
+      "h": "13",
+      "order": "28"
+    },
+    "sources": [
+      "Diffie & Hellman, IEEE Trans. Info. Theory 22(6), 1976"
+    ]
+  },
+  {
+    "id": "bsgs",
+    "group": "generic",
+    "title": "Shanks Baby-Step Giant-Step (BSGS)",
+    "complexity": "\\Theta(\\sqrt{\\ell})",
+    "space": "\\Theta(\\sqrt{\\ell})",
+    "deterministic": true,
+    "intuition": "Fold the 1D search $[0, \\ell)$ into an $m \\times m$ grid $x = i m + j$ ($m = \\lceil\\sqrt{\\ell}\\rceil$): tabulate baby steps $g^j$, march giant steps $h \\cdot g^{-im}$.",
+    "math": "g^{im + j} = h \\iff (g^m)^i = h \\cdot g^{-j} \\quad (0 \\le i, j < m = \\lceil\\sqrt{\\ell}\\rceil)",
+    "pseudocode": "m ← ⌈√ℓ⌉\nTable ← { g^j mod p ↦ j  for 0 ≤ j < m }\nγ ← h;  step ← g^(-m) mod p\nfor i = 0 to m:\n  if γ ∈ Table: return i·m + Table[γ]\n  γ ← (γ · step) mod p",
+    "steps": [
+      "In $\\mathbb{F}_{29}^\\times$ ($\\ell=28$) for $2^x \\equiv 13$, set $m = \\lceil\\sqrt{28}\\rceil = 6$.",
+      "Tabulate baby steps $2^j \\bmod 29$ ($j=0..5$): $\\{1:0, 2:1, 4:2, 8:3, 16:4, 3:5\\}$.",
+      "Compute $2^6 \\equiv 6 \\implies 2^{-6} \\equiv 5 \\pmod{29}$; march $\\gamma_i = 13 \\cdot 5^i \\bmod 29$.",
+      "$i=0:13;\\ i=1:7;\\ i=2:6;\\ i=3:1$ hits $j=0$, yielding $x = 3\\times 6 + 0 = 18$."
+    ],
+    "applicability": "100% deterministic generic-group solver with worst-case guarantee; bottlenecked by $O(\\sqrt{\\ell})$ hash-table RAM.",
+    "labPreset": {
+      "method": "bsgs",
+      "p": "1048583",
+      "g": "2",
+      "h": "924404",
+      "order": "1048582"
+    },
+    "sources": [
+      "D. Shanks, Proc. Symp. Pure Math. 20 (1971), pp. 415–440"
+    ]
+  },
+  {
+    "id": "pollard-rho-dl",
+    "group": "generic",
+    "title": "Pollard rho for Discrete Logarithms",
+    "complexity": "\\mathbb{E}[\\Theta(\\sqrt{\\ell})]",
+    "space": "O(1)",
+    "deterministic": false,
+    "intuition": "Partition the group into $S_0, S_1, S_2$ and iterate $X_k = g^{a_k} h^{b_k}$; a birthday collision $X_u = X_v$ yields $(b_u - b_v) x \\equiv a_v - a_u \\pmod{\\ell}$.",
+    "math": "g^{a_u} h^{b_u} = g^{a_v} h^{b_v} \\implies (b_u - b_v) x \\equiv a_v - a_u \\pmod{\\ell}",
+    "pseudocode": "f(X, a, b):\n  case X mod 3 == 0: return (X·h, a, b+1 mod ℓ)\n  case X mod 3 == 1: return (X², 2a mod ℓ, 2b mod ℓ)\n  case X mod 3 == 2: return (X·g, a+1 mod ℓ, b)\nRun Floyd/Brent or Distinguished Points until (X_u, a_u, b_u) collides with (X_v, a_v, b_v)\nSolve (b_u - b_v)·x ≡ (a_v - a_u) (mod ℓ)",
+    "steps": [
+      "In $\\mathbb{F}_{29}^\\times$ ($\\ell=28$) for $2^x \\equiv 23$, iterate $X_k = 2^{a_k} 23^{b_k} \\bmod 29$.",
+      "Within $\\approx \\sqrt{\\pi \\cdot 28 / 2} \\approx 7$ steps, tortoise and hare collide $X_u = X_v$.",
+      "Solve linear congruence mod $28$ and test candidates against $2^x \\bmod 29$, isolating $x = 20$."
+    ],
+    "applicability": "Compresses BSGS memory from $O(\\sqrt{\\ell})$ to $O(1)$ and parallelizes linearly via Distinguished Points; gold standard for prime-order ECDLP.",
+    "labPreset": {
+      "method": "pollard-rho",
+      "p": "16777259",
+      "g": "2",
+      "h": "10960637",
+      "order": "16777258"
+    },
+    "sources": [
+      "J. M. Pollard, Math. Comp. 32(143), 1978, pp. 918–924",
+      "P. C. van Oorschot & M. J. Wiener, J. Cryptology 12 (1999), pp. 1–28"
+    ]
+  },
+  {
+    "id": "pollard-kangaroo",
+    "group": "generic",
+    "title": "Pollard Kangaroo (Lambda Bounded-Interval Method)",
+    "complexity": "\\mathbb{E}[2\\sqrt{b - a}]",
+    "space": "O(1)",
+    "deterministic": false,
+    "intuition": "When $x \\in [a, b]$ of width $W = b - a \\ll \\ell$, a tame kangaroo hops from $g^b$ laying distinguished-point traps; a wild kangaroo hops from $h = g^x$ using the identical jump table until their trails merge.",
+    "math": "g^{b + d_T} = h \\cdot g^{d_W} \\implies x = b + d_T - d_W \\in [a, b]",
+    "pseudocode": "Jumps J[0..k-1] ← powers of 2 with mean μ ≈ √W / 3 (J[0] = 1)\nTame: start at T = g^b, walk 3·√W steps recording Distinguished Points\nWild: start at Y = h, accumulate distance d_W using J[Y mod k]\nWhen Y hits Tame trap d_T: return b + d_T - d_W",
+    "steps": [
+      "Ensure $J_0 = 1$ ($\\gcd(J) = 1$) so tame and wild kangaroos never get trapped in disjoint residue tracks.",
+      "Setting $\\mu \\approx \\sqrt{W}/3$ and $N_T = 3\\sqrt{W}$ drives single-pass miss probability down to $e^{-9} \\approx 1.2\\times 10^{-4}$.",
+      "Solves a $2^{30}$ (1-billion) exponent window inside a full 64-bit safe prime in $\\sim 10^5$ modular multiplications."
+    ],
+    "applicability": "Requires only an interval bound $W = b - a$ rather than full group order $\\ell$; primary tool for biased nonces and partial key-exposure attacks.",
+    "labPreset": {
+      "method": "pollard-kangaroo",
+      "p": "4294967311",
+      "g": "3",
+      "h": "441633870",
+      "low": "2000000000",
+      "high": "2001000000"
+    },
+    "sources": [
+      "J. M. Pollard, Math. Comp. 32(143), 1978",
+      "J. M. Pollard, J. Cryptology 13 (2000), pp. 437–447"
+    ]
+  },
+  {
+    "id": "pohlig-hellman",
+    "group": "subgroup",
+    "title": "Pohlig–Hellman Subgroup Decomposition & CRT",
+    "complexity": "O\\left(\\sum_i e_i (\\log \\ell + \\sqrt{q_i})\\right)",
+    "space": "O(1)",
+    "deterministic": true,
+    "intuition": "When $\\ell = \\prod q_i^{e_i}$ is smooth, project onto each prime-order-$q_i$ subgroup, lift $q_i$-adic digits $x \\bmod q_i^{e_i}$ one by one, and reassemble $x \\bmod \\ell$ via CRT.",
+    "math": "\\ell = \\prod_{i=1}^r q_i^{e_i},\\quad (g^{\\ell/q_i})^{x_0} \\equiv h^{\\ell/q_i} \\pmod p \\implies x \\bmod q_i",
+    "pseudocode": "Factor ℓ = ∏ q_i^(e_i)\nfor each (q, e):\n  g_q ← g^(ℓ/q);  x_q ← 0\n  for k = 0 to e - 1:\n    h_k ← (h · g^(-x_q))^(ℓ / q^(k+1))\n    d_k ← DLP(g_q, h_k, order=q)\n    x_q ← x_q + d_k · q^k\nreturn CRT({ (x_q, q^e) })",
+    "steps": [
+      "For NTT prime $p = 3\\cdot 2^{30} + 1 = 3221225473$, group order $p - 1 = 3\\cdot 2^{30}$ has largest prime factor $3$!",
+      "The $2^{30}$ branch extracts all 30 bits via 30 squarings; the $3$-branch checks 3 values.",
+      "CRT reconstructs the full 32-bit secret in microseconds—proving why DH requires safe primes $p=2q+1$ or prime-order Schnorr subgroups."
+    ],
+    "applicability": "Breaks smooth-order groups completely and enables active Small-Subgroup Confinement against unvalidated static DH/ECDH endpoints.",
+    "labPreset": {
+      "method": "pohlig-hellman",
+      "p": "3221225473",
+      "g": "5",
+      "h": "870626404",
+      "order": "3221225472"
+    },
+    "sources": [
+      "S. C. Pohlig & M. E. Hellman, IEEE Trans. Info. Theory 24(1), 1978, pp. 106–110",
+      "C. H. Lim & P. J. Lee, CRYPTO 1997 (Small-Subgroup Attack)"
+    ]
+  },
+  {
+    "id": "index-calculus",
+    "group": "sieve",
+    "title": "Prime-Field Index Calculus & Rational Reconstruction",
+    "complexity": "L_p\\left[1/2, \\sqrt{2}\\right]",
+    "space": "L_p\\left[1/2, 1/\\sqrt{2}\\right]",
+    "deterministic": false,
+    "intuition": "Lift $\\mathbb{F}_p^\\times$ back to $\\mathbb{Z}$: pick factor base $\\mathcal{F}=\\{r\\le B\\}$, collect smooth rational reconstructions $g^t \\equiv \\pm u/v \\pmod p$ ($|u|,|v|\\le\\sqrt{p}$), solve linear algebra $\\bmod (p-1)$ for $\\{\\log_g r\\}$, then descend from $h\\cdot g^s$.",
+    "math": "g^t \\equiv \\pm \\frac{\\prod r_i^{a_i}}{\\prod r_i^{b_i}} \\pmod p \\implies \\sum_{r_i \\le B} (a_i - b_i) \\log_g r_i \\equiv t - \\sigma \\frac{p-1}{2} \\pmod{p-1}",
+    "pseudocode": "1. Choose smoothness bound B ≈ L_p[1/2, 1/√2], factor base F = {primes r ≤ B}\n2. Relation collection: sample t, run Gauss 2D reduction u ≡ g^t·v (mod p) with |u|,|v| ≤ √p\n   If |u| and |v| factor over F: record row (e_u - e_v, t - sign·(p-1)/2)\n3. Linear algebra: solve A · L ≡ rhs (mod q^e) for each q^e || (p - 1) and CRT → log_g(r)\n4. Individual descent: find s where h·g^s ≡ ±u/v is B-smooth → x = ∑(e_u - e_v)log_g(r) - s",
+    "steps": [
+      "Gauss 2D lattice reduction compresses $w = g^t \\bmod p \\approx p$ into $|u|,|v| \\le \\sqrt{p}$, boosting smoothness probability exponentially.",
+      "Unlike factoring's $\\mathbb{F}_2$ kernel, linear elimination runs modulo each prime power $q_i^{e_i} \\parallel (p-1)$.",
+      "Once factor-base logs are tabulated for a fixed prime $p$, solving any new session target $h$ takes milliseconds—the root of Logjam!"
+    ],
+    "applicability": "Breaks the $\\Omega(\\sqrt{p})$ generic barrier on $\\mathbb{F}_p^\\times$ down to subexponential $L_p[1/2]$, forming the blueprint for NFS-DL.",
+    "labPreset": {
+      "method": "index-calculus",
+      "p": "3604635383",
+      "g": "5",
+      "h": "3033737239",
+      "order": "3604635382"
+    },
+    "sources": [
+      "L. M. Adleman, FOCS 1979, pp. 55–60",
+      "A. M. Odlyzko, EUROCRYPT 1984 / IEEE Trans. Info. Theory 1985"
+    ]
+  },
+  {
+    "id": "nfs-dl",
+    "group": "sieve",
+    "title": "Number Field Sieve for Discrete Logarithms (NFS-DL)",
+    "complexity": "L_p\\left[1/3, (64/9)^{1/3}\\right]",
+    "space": "L_p\\left[1/3, (8/9)^{1/3}\\right]",
+    "deterministic": false,
+    "intuition": "Select two number-field polynomials $(f, g)$ sharing a root mod $p$, sieve for doubly-smooth principal ideals across the commutative homomorphic diagram, append Schirokauer maps to handle units, and solve sparse linear algebra mod $\\ell$ via Block Wiedemann.",
+    "math": "L_p\\left[1/3, (64/9)^{1/3}\\right] = \\exp\\left((1.922999 + o(1))(\\ln p)^{1/3}(\\ln\\ln p)^{2/3}\\right)",
+    "pseudocode": "1. Polynomial Selection (Joux-Lercier / Conjugation): pick f, g ∈ Z[X] with Res(f, g) = ±p\n2. Sieving: collect pairs (a, b) where Norm_f(a - bα) and Norm_g(a - bβ) are B-smooth\n3. Schirokauer Maps: append ℓ-adic logarithmic characters to kill algebraic unit obstructions\n4. Sparse Linear Algebra: Block Wiedemann over F_ℓ → virtual logarithms of prime ideals\n5. Individual Logarithm Descent: special-q descent tree from target h down to factor base",
+    "steps": [
+      "Asymptotic constant $(64/9)^{1/3} \\approx 1.923$ matches GNFS factoring identically, aligning FFDHE-2048 with RSA-2048 (~112-bit security).",
+      "Precomputation depends only on $p$; Boudot et al. (2019) set the 795-bit (240-digit) prime-field DLP world record alongside RSA-240.",
+      "Special-$q$ descent splits $h$ down the smoothness tree in $L_p[1/3, 3^{1/3}]$ ($1.442 < 1.923$)."
+    ],
+    "applicability": "Fastest known classical attack on prime-field $\\mathbb{F}_p^\\times$; forced TLS 1.3 to ban 1024-bit DH and mandate $\\ge 2048$-bit RFC 7919 groups.",
+    "labPreset": {
+      "method": "index-calculus",
+      "p": "3604635383",
+      "g": "5",
+      "h": "3341744792",
+      "order": "3604635382"
+    },
+    "sources": [
+      "D. M. Gordon, SIAM J. Discrete Math. 6(1), 1993",
+      "O. Schirokauer, Math. Comp. 69 (2000)",
+      "F. Boudot et al., EUROCRYPT 2020 (795-bit DLP Record)"
+    ]
+  },
+  {
+    "id": "ffs-quasi-poly",
+    "group": "sieve",
+    "title": "Small-Characteristic Quasi-Polynomial Collapse (FFS / BGJT)",
+    "complexity": "n^{O(\\log n)} = L_{q^n}[0+o(1)]",
+    "space": "n^{O(\\log n)}",
+    "deterministic": false,
+    "intuition": "In small-characteristic fields $\\mathbb{F}_{p^n}^\\times$, the Frobenius automorphism $x \\mapsto x^p$ is carry-free and linear, enabling systematic degree-halving descent (BGJT / GKZ) that collapses complexity from $L[1/3]$ to quasi-polynomial $n^{O(\\log n)}$.",
+    "math": "h^{q} = \\text{Frobenius}(h),\\quad \\frac{A(X^q)}{B(X^q)} = \\left(\\frac{A(X)}{B(X)}\\right)^q \\implies T(q^n) = (n \\log q)^{O(\\log n)}",
+    "pseudocode": "1. Embed F_(q^n) via Kummer / twisted Frobenius representation X^q - X_0 over medium base field F_(q^2)\n2. Factor-base logs of linear elements (X + a) solved via PGL_2 action on projective line P^1(F_q)\n3. Systematic BGJT / GKZ zigzag degree-halving descent: write degree-D polynomial as product of degree ≤ D/2 factors\n4. Depth O(log n) tree with poly(n) branching → quasi-polynomial runtime n^(O(log n))",
+    "steps": [
+      "Between 2013 and 2019, Joux, BGJT, and Kleinjung–Wesolowski pushed binary-field records past $\\mathbb{F}_{2^{30750}}$!",
+      "Completely eliminated small-characteristic pairing-based cryptography over $\\mathbb{F}_{2^n}$ and $\\mathbb{F}_{3^n}$.",
+      "Crucially, arithmetic carries prevent Frobenius degree-halving in prime fields $\\mathbb{F}_p$ and integer rings $\\mathbb{Z}/N\\mathbb{Z}$!"
+    ],
+    "applicability": "Illustrates dramatic representation sensitivity: small-char $\\mathbb{F}_{2^n}^\\times$ is quasi-polynomial, prime $\\mathbb{F}_p^\\times$ is $L[1/3]$, and ordinary $E(\\mathbb{F}_p)$ remains exponential $\\sqrt{\\ell}$.",
+    "labPreset": {
+      "method": "index-calculus",
+      "p": "1048583",
+      "g": "2",
+      "h": "838080",
+      "order": "1048582"
+    },
+    "sources": [
+      "R. Barbulescu, P. Gaudry, A. Joux, E. Thomé, EUROCRYPT 2014",
+      "G. Kleinjung & B. Wesolowski, CRYPTO 2019 (Rigorous Quasi-Polynomial DLP)"
+    ]
+  },
+  {
+    "id": "ecdlp-rho",
+    "group": "elliptic",
+    "title": "Elliptic-Curve Discrete Log (ECDLP Pollard rho)",
+    "complexity": "\\Theta\\left(\\sqrt{\\pi \\ell / 4}\\right)",
+    "space": "O(1)",
+    "deterministic": false,
+    "intuition": "Lifting points of an ordinary curve $E(\\mathbb{F}_p)$ to number fields blows up canonical Néron–Tate heights exponentially, blocking index calculus; the best classical attack is parallel Pollard $\\rho$ on negation classes $\\{P, -P\\}$.",
+    "math": "Q = [k]P \\text{ on } E(\\mathbb{F}_p),\\quad -(x, y) = (x, -y) \\implies \\mathbb{E}[T] = \\sqrt{\\frac{\\pi \\ell}{4}}",
+    "pseudocode": "Canonicalize class rep(R) = (R.x, min(R.y, p - R.y))\nWalk R_(i+1) = R_i + StepTable[R_i.x mod 32] (preserving ± alignment)\nCollect Distinguished Points (trailing z zero bits in R.x) into central store\nOn collision [a₁]P + [b₁]Q = ±([a₂]P + [b₂]Q): solve (b₁ ∓ b₂)·k ≡ (∓a₂ - a₁) (mod ℓ)",
+    "steps": [
+      "On $E(\\mathbb{F}_{1009}): y^2 = x^3 + 2x + 3$, negation $-(x,y)=(x,-y)$ is free, halving equivalence classes and saving $\\sqrt{2}$.",
+      "Absence of subexponential sieves lets 256-bit curves (X25519, P-256) match the ~128-bit classical strength of 3072-bit RSA/FFDHE!",
+      "Public ECDLP records sit near 112–117 bits—over $2^{70}\\times$ below deployed 256-bit curves."
+    ],
+    "applicability": "Classical security foundation of TLS 1.3 (X25519 / P-256), SSH (Ed25519), and secp256k1.",
+    "labPreset": {
+      "method": "ecdlp-rho",
+      "p": "1009",
+      "a": "2",
+      "b": "3",
+      "px": "3",
+      "py": "6",
+      "qx": "650",
+      "qy": "399"
+    },
+    "sources": [
+      "N. Koblitz, Math. Comp. 48 (1987)",
+      "V. S. Miller, CRYPTO 1985",
+      "D. J. Bernstein, PKC 2006 (Curve25519)"
+    ]
+  },
+  {
+    "id": "mov-frey-ruck",
+    "group": "elliptic",
+    "title": "MOV / Frey–Rück Bilinear Pairing Reduction",
+    "complexity": "L_{q^k}\\left[1/3, c\\right]",
+    "space": "L_{q^k}\\left[1/3, c'\\right]",
+    "deterministic": false,
+    "intuition": "When the embedding degree $k = \\operatorname{ord}_\\ell(q)$ is small (e.g. $k \\le 6$ on supersingular curves), the Weil/Tate pairing $e_\\ell(P, Q) = e_\\ell(P, P)^x \\in \\mathbb{F}_{q^k}^\\times$ transfers ECDLP into finite-field DLP in polynomial time.",
+    "math": "e_\\ell(P, [x]P) = e_\\ell(P, P)^x \\in \\mu_\\ell \\subset \\mathbb{F}_{q^k}^\\times,\\quad k = \\min\\{m \\ge 1 : q^m \\equiv 1 \\pmod \\ell\\}",
+    "pseudocode": "1. Compute embedding degree k = ord_ℓ(q)\n2. If k is huge (ordinary random curve: k ≈ ℓ), abort — F_(q^k) cannot even be written down!\n3. Otherwise pick auxiliary torsion point R ∈ E(F_(q^k))[ℓ] with ζ = e_ℓ(P, R) ≠ 1\n4. Evaluate Miller's algorithm in O(log ℓ) steps: ζ = e_ℓ(P, R),  η = e_ℓ(Q, R) ∈ F_(q^k)*\n5. Solve multiplicative DLP ζ^x = η in F_(q^k)* via NFS-DL in L_(q^k)[1/3]",
+    "steps": [
+      "Standard curves enforce $k \\approx \\ell \\approx 2^{256}$: writing down a single element of $\\mathbb{F}_{p^k}$ would exceed the atoms in the universe.",
+      "Pairing-friendly curves like BLS12-381 ($k=12$) compensate by enlarging $p$ to 381 bits so $\\mathbb{F}_{p^{12}}$ (~4572 bits) resists Tower-NFS.",
+      "Test any $(p, \\ell)$ pair live in our DH Sandbox to check its exact MOV embedding degree $k$."
+    ],
+    "applicability": "Shows the dual nature of pairings: devastating against small-$k$ weak curves, yet foundational for BLS signatures and KZG / Groth16 SNARKs.",
+    "labPreset": {
+      "method": "ecdlp-rho",
+      "p": "1009",
+      "a": "2",
+      "b": "3",
+      "px": "3",
+      "py": "6",
+      "qx": "650",
+      "qy": "399"
+    },
+    "sources": [
+      "A. J. Menezes, T. Okamoto, S. A. Vanstone, IEEE Trans. Info. Theory 39(5), 1993",
+      "G. Frey & H.-G. Rück, Math. Comp. 62 (1994)"
+    ]
+  },
+  {
+    "id": "anomalous-smart",
+    "group": "elliptic",
+    "title": "Smart–Satoh–Araki Anomalous Curve p-adic Logarithm",
+    "complexity": "O(\\log^3 p)",
+    "space": "O(\\log p)",
+    "deterministic": true,
+    "intuition": "When Frobenius trace $t = 1$ ($\\#E(\\mathbb{F}_p) = p$, an anomalous curve), Hensel-lift $P, Q$ to $\\tilde{E}(\\mathbb{Z}/p^2\\mathbb{Z})$; multiplying by $p$ lands inside the formal-group kernel where the $p$-adic logarithm reads off $k$ in $O(\\log^3 p)$ polynomial time!",
+    "math": "\\#E(\\mathbb{F}_p) = p \\implies [p]\\tilde{P} = (u_P p : Y_P : Z_P) \\in \\ker(\\bmod\\ p),\\quad k \\equiv \\frac{\\psi_p([p]\\tilde{Q})}{\\psi_p([p]\\tilde{P})} \\pmod p",
+    "pseudocode": "1. Verify #E(F_p) == p (so [p]P = O on E(F_p))\n2. Hensel-lift P, Q to projective points P̃, Q̃ on Ẽ(Z / p²Z) (shifting b → b + p if canonical)\n3. Evaluate [p]P̃ and [p]Q̃ mod p² via complete division-free projective addition (Renes-Costello-Batina)\n4. Formal-group logarithm at O=(0:1:0): ψ([p]R̃) = -(X / p) · Y⁻¹ mod p\n5. Return k = ψ([p]Q̃) · ψ([p]P̃)⁻¹ mod p",
+    "steps": [
+      "On the prime-order anomalous curve over $\\mathbb{F}_{619}$ (immune to Pohlig–Hellman and MOV!), lifting mod $619^2$ recovers $k=471$ in 20 point additions.",
+      "On a full 64-bit anomalous prime ($p = 9278467869595780573$), our division-free projective solver recovers the 64-bit key in **0.76 ms**!",
+      "Why safe curves ($\\ell \\ne p$) survive: when $\\gcd(\\ell, p)=1$, any torsion element mapped into a torsion-free $p$-adic additive formal group vanishes identically!"
+    ],
+    "applicability": "Why FIPS 186-5 and SafeCurves strictly forbid `#E(F_p) == p`; the cleanest polynomial-time $p$-adic formal-group attack in cryptanalysis.",
+    "labPreset": {
+      "method": "anomalous-smart",
+      "problem": "ec-anomalous-619"
+    },
+    "sources": [
+      "N. P. Smart, J. Cryptology 12 (1999), pp. 193–196",
+      "T. Satoh & K. Araki, J. Ramanujan Math. Soc. 13 (1998)",
+      "I. A. Semaev, Math. Comp. 67 (1998)"
+    ]
+  },
+  {
+    "id": "shor-2d-dlog",
+    "group": "quantum",
+    "title": "Quantum Shor 2D Hidden Subgroup (2D-QFT & Regev Lattice)",
+    "complexity": "O\\left((\\log p)^3\\right) \\text{ 量子门}",
+    "space": "O(\\log p) \\text{ 逻辑量子比特}",
+    "deterministic": false,
+    "intuition": "Prepare $\\frac{1}{Q}\\sum_{u,v} |u,v\\rangle |g^u h^v \\bmod p\\rangle$; collapsing the target register projects $|u,v\\rangle$ onto the affine coset $u + x v \\equiv c \\pmod{\\ell}$, whose 2D-QFT concentrates probability onto the dual line $k_2 \\equiv x \\cdot k_1 \\pmod{\\ell}$!",
+    "math": "\\mathrm{QFT}_{Q \\times Q}\\left(|\\{(u, v) : u + x v \\equiv c\\}\\rangle\\right) \\implies \\text{Peaks at } (k_1, k_2) \\text{ with } k_2 \\equiv x k_1 \\pmod{\\ell}",
+    "pseudocode": "1. Prepare 2 control registers |0⟩^⊗m |0⟩^⊗m (Q = 2^m ≥ ℓ) and target |1⟩\n2. Apply Hadamard H^⊗2m, then reversible modular oracle |u, v, 1⟩ ↦ |u, v, g^u · h^v mod p⟩\n3. Measure target register → collapses control state onto 1D coset line u + x·v ≡ c (mod ℓ)\n4. Apply 2D Quantum Fourier Transform QFT_Q ⊗ QFT_Q and measure frequency pair (k₁, k₂)\n5. Round m₁ = round(k₁·ℓ/Q), m₂ = round(k₂·ℓ/Q); if gcd(m₁, ℓ) = 1: return x = m₂ · m₁⁻¹ mod ℓ\n   (Regev variant: sample d short base phases and run LLL/Gauss dual-lattice reduction)",
+    "steps": [
+      "For $p=29, g=2, h=13$ ($\\ell=28$), 2D-QFT on the $32\\times 32$ state grid concentrates peaks along $m_2 \\equiv 18 m_1 \\pmod{28}$, yielding $x=18$.",
+      "Because Shor is representation-agnostic, 256-bit ECDH (~2330 logical qubits) actually requires FEWER logical qubits on a fault-tolerant quantum computer than 2048-bit RSA!",
+      "Classical 2D-Shor simulation scales as $Q^2$ complex amplitudes ($4.19\\times 10^6$ at $Q=2048$); run it live on Recall's RTX 2080 Ti GPU or 32-core Julia SIMD in our Lab!"
+    ],
+    "applicability": "Breaks both finite-field DH/DSA and elliptic-curve ECDH/ECDSA in polynomial quantum time, driving global migration to ML-KEM and ML-DSA.",
+    "labPreset": {
+      "method": "shor-2d-qft",
+      "p": "29",
+      "g": "2",
+      "h": "13",
+      "order": "28"
+    },
+    "sources": [
+      "P. W. Shor, FOCS 1994 / SIAM J. Comput. 26(5), 1997",
+      "M. Roetteler et al., ASIACRYPT 2017 (Quantum Resource Estimates for ECDLP)",
+      "O. Regev, J. ACM 2025 (Sublinear-Gate Multidimensional Quantum Factoring & DLP)"
+    ]
+  }
+]

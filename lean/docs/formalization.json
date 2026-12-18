@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "repository": "OmniCAS/discrete-log-lab",
+  "leanDir": "lean",
+  "ref": "main",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "summary": {
+    "certified": 0,
+    "proved": 3,
+    "stated": 0,
+    "planned": 0
+  },
+  "groups": [
+    {
+      "id": "dlog-invariants",
+      "zh": "密钥交换与子群分解代数不变量（Lean 4 初等层证明）",
+      "en": "Key Exchange & Subgroup Decomposition Invariants (Lean 4 Elementary Proofs)"
+    }
+  ],
+  "items": [
+    {
+      "id": "dh-comm",
+      "group": "dlog-invariants",
+      "kind": "theorem",
+      "status": "proved",
+      "paperRef": "Diffie–Hellman 1976",
+      "titleZh": "Diffie–Hellman 共享密钥指数交换律 ((g^a)^b mod p = (g^b)^a mod p)",
+      "titleEn": "Diffie–Hellman Shared Secret Commutativity ((g^a)^b mod p = (g^b)^a mod p)",
+      "summaryZh": "无需传递私钥 a 与 b，双方各自对公开幂取模幂即收敛到同一共享群元。",
+      "summaryEn": "Without transmitting secret exponents a or b, modular exponentiation of each party's public value converges to the identical shared element.",
+      "comparator": "",
+      "linkedTargets": [
+        "article:dh-and-group-trapdoors"
+      ],
+      "lean": [
+        {
+          "name": "DiscreteLogLab.dh_shared_secret_comm",
+          "file": "Challenge/Main.lean",
+          "role": "solution",
+          "keyword": "theorem",
+          "line": 10,
+          "docstring": "Diffie-Hellman shared secret commutativity in any commutative monoid / cyclic group: (g^a)^b = (g^b)^a.",
+          "statement": "theorem dh_shared_secret_comm (g a b p : Nat) :\n    ((g ^ a) ^ b) % p = ((g ^ b) ^ a) % p",
+          "hasSorry": false
+        }
+      ]
+    },
+    {
+      "id": "bsgs-split",
+      "group": "dlog-invariants",
+      "kind": "theorem",
+      "status": "proved",
+      "paperRef": "Shanks 1971",
+      "titleZh": "大步小步法（BSGS）欧几里得索引分解 (x = i·m + j, j < m)",
+      "titleEn": "Baby-Step Giant-Step Euclidean Index Decomposition (x = i·m + j, j < m)",
+      "summaryZh": "任意离散对数指数均可唯一拆分为大步商与严格小于步长 m 的小步余数，保证碰撞表完备覆盖。",
+      "summaryEn": "Every exponent splits into a giant-step quotient and a baby-step remainder strictly below m, ensuring complete collision coverage.",
+      "comparator": "",
+      "linkedTargets": [
+        "algorithm:bsgs"
+      ],
+      "lean": [
+        {
+          "name": "DiscreteLogLab.bsgs_index_split",
+          "file": "Challenge/Main.lean",
+          "role": "solution",
+          "keyword": "theorem",
+          "line": 15,
+          "docstring": "Shanks Baby-Step Giant-Step Euclidean division decomposition: every x < m * m splits as i * m + j with j < m.",
+          "statement": "theorem bsgs_index_split (x m : Nat) (hm : 0 < m) :\n    x = (x / m) * m + (x % m) ∧ (x % m) < m",
+          "hasSorry": false
+        }
+      ]
+    },
+    {
+      "id": "ph-proj",
+      "group": "dlog-invariants",
+      "kind": "theorem",
+      "status": "proved",
+      "paperRef": "Pohlig–Hellman 1978",
+      "titleZh": "Pohlig–Hellman 子群幂投影交换恒等式 ((g^x)^k = (g^k)^x)",
+      "titleEn": "Pohlig–Hellman Subgroup Power-Projection Identity ((g^x)^k = (g^k)^x)",
+      "summaryZh": "将方程两边同时取 k = n/q 次幂即可将未知指数投影至素数阶 q 子群。",
+      "summaryEn": "Raising both sides to k = n/q projects the unknown discrete logarithm onto the prime-order-q subgroup.",
+      "comparator": "",
+      "linkedTargets": [
+        "algorithm:pohlig-hellman"
+      ],
+      "lean": [
+        {
+          "name": "DiscreteLogLab.pohlig_hellman_projection",
+          "file": "Challenge/Main.lean",
+          "role": "solution",
+          "keyword": "theorem",
+          "line": 21,
+          "docstring": "Subgroup projection homomorphism: projecting g^x = h by power (n / q) preserves discrete logarithm mod q.",
+          "statement": "theorem pohlig_hellman_projection (g x k : Nat) :\n    (g ^ x) ^ k = (g ^ k) ^ x",
+          "hasSorry": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "title": "Discrete Logarithm & Key Exchange Monograph",
+  "parts": [
+    {
+      "id": "foundations",
+      "title": "Part I · Protocol Foundations & Factoring Duality",
+      "intro": "From the Diffie–Hellman handshake to the DLP / CDH / DDH hierarchy and its algebraic duality with integer factoring.",
+      "chapters": [
+        {
+          "kind": "article",
+          "ref": "dh-and-group-trapdoors",
+          "title": "From Diffie–Hellman Handshakes to Cyclic-Group Trapdoors"
+        },
+        {
+          "kind": "article",
+          "ref": "factoring-dlog-duality",
+          "title": "Structural Duality Between Integer Factoring and Discrete Logs"
+        },
+        {
+          "kind": "article",
+          "ref": "subgroup-and-downgrade-attacks",
+          "title": "Small-Subgroup Confinement, Smooth-Order Traps & Logjam"
+        }
+      ]
+    },
+    {
+      "id": "generic-and-subgroup",
+      "title": "Part II · Generic Group Collisions & Subgroup Decomposition",
+      "intro": "Black-box group algorithms and prime-power homomorphic projections independent of ambient field representations.",
+      "chapters": [
+        {
+          "kind": "algorithm",
+          "ref": "trial-multiplication",
+          "title": "Trial Multiplication & Order Verification"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "bsgs",
+          "title": "Shanks Baby-Step Giant-Step (Deterministic Space-Time Tradeoff)"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "pollard-rho-dl",
+          "title": "Pollard rho for Discrete Logarithms (O(1) Memory)"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "pollard-kangaroo",
+          "title": "Pollard Kangaroo (Lambda Method on Bounded Intervals)"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "pohlig-hellman",
+          "title": "Pohlig–Hellman Prime-Power Lifting & CRT Assembly"
+        },
+        {
+          "kind": "article",
+          "ref": "generic-group-lower-bounds",
+          "title": "Shoup–Nechaev Generic Group Lower Bounds & Multi-Target Batching"
+        }
+      ]
+    },
+    {
+      "id": "sieves-and-curves",
+      "title": "Part III · Subexponential Field Sieves & Elliptic-Curve Barriers",
+      "intro": "Lifting finite-field elements to number rings unlocks subexponential factor-base linear algebra—a lift blocked by ordinary elliptic curves.",
+      "chapters": [
+        {
+          "kind": "algorithm",
+          "ref": "index-calculus",
+          "title": "Prime-Field Index Calculus & 2D Rational Reconstruction"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "nfs-dl",
+          "title": "Number Field Sieve for Discrete Logs (NFS-DL) & Individual Descent"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "ffs-quasi-poly",
+          "title": "Small-Characteristic Function Field Sieve & Quasi-Polynomial Collapse"
+        },
+        {
+          "kind": "article",
+          "ref": "index-calculus-to-nfs-dl",
+          "title": "From Index Calculus to NFS-DL: Smooth Ideals & Mod-ℓ Linear Algebra"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "ecdlp-rho",
+          "title": "Elliptic-Curve Discrete Log (ECDLP) & Negation-Map Speedup"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "mov-frey-ruck",
+          "title": "MOV / Frey–Rück Bilinear Pairing Embedding Reduction"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "anomalous-smart",
+          "title": "Smart–Satoh–Araki Anomalous Curve p-adic Formal Logarithm"
+        },
+        {
+          "kind": "article",
+          "ref": "elliptic-curves-and-pairings",
+          "title": "Why Ordinary Elliptic Curves Defeat Index Calculus"
+        }
+      ]
+    },
+    {
+      "id": "quantum-and-pq",
+      "title": "Part IV · Quantum 2D Hidden Subgroup & Post-Quantum Migration",
+      "intro": "Two-dimensional quantum Fourier interference collapses both finite fields and elliptic curves, driving hybrid post-quantum key exchange.",
+      "chapters": [
+        {
+          "kind": "algorithm",
+          "ref": "shor-2d-dlog",
+          "title": "Quantum Shor 2D Hidden Subgroup (2D-QFT & Regev Lattice Reduction)"
+        },
+        {
+          "kind": "article",
+          "ref": "quantum-2d-hsp-simulation",
+          "title": "Classical GPU & Julia Simulation Limits of 2D Quantum HSP"
+        },
+        {
+          "kind": "article",
+          "ref": "tls-and-pq-migration",
+          "title": "From FFDHE to X25519 to Hybrid Post-Quantum Key Exchange"
+        }
+      ]
+    }
+  ]
+}

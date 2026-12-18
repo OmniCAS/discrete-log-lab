@@ -1,0 +1,126 @@
+{
+  "title": "离散对数算法渐近复杂度天梯总表",
+  "subtitle": "按渐近时间从快到慢分档排列，严格区分特殊结构代数捷径、量子算法、有限域亚指数筛法与通用群平方根紧下界。",
+  "rows": [
+    {
+      "tier": 1,
+      "id": "anomalous-smart",
+      "group": "ec",
+      "name": "Smart–Satoh–Araki 反常曲线 p-进形式群对数",
+      "time": "O((\\log p)^3)",
+      "space": "O(\\log p)",
+      "model": "已证确定性（仅限 #E(𝔽_p) = p 反常陷阱）",
+      "highlight": false
+    },
+    {
+      "tier": 2,
+      "id": "shor-2d-dlog",
+      "group": "quantum",
+      "name": "Shor 二维隐子群量子离散对数（含 ECDLP）",
+      "time": "O((\\log p)^3) \\text{ (BQP 量子)}",
+      "space": "O(\\log p) \\text{ 逻辑比特}",
+      "model": "容错量子多项式时间（2D-QFT / Regev LLL）",
+      "highlight": false
+    },
+    {
+      "tier": 3,
+      "id": "ffs-quasi-poly",
+      "group": "fqn",
+      "name": "BGJT / Kleinjung–Wesolowski 小特征准多项式下降",
+      "time": "(n \\log q)^{O(\\log n)}",
+      "space": "n^{O(\\log n)}",
+      "model": "已证准多项式（仅小特征扩域 𝔽_{q^n}^*）",
+      "highlight": false
+    },
+    {
+      "tier": 4,
+      "id": "pohlig-hellman",
+      "group": "fp",
+      "name": "Pohlig–Hellman 素幂子群分解 + CRT",
+      "time": "O(\\sum e_i(\\log \\ell + \\sqrt{q_i}))",
+      "space": "O(1)",
+      "model": "已证确定性（依赖群阶最大素因子 max q_i）",
+      "highlight": false
+    },
+    {
+      "tier": 5,
+      "id": "nfs-dl",
+      "group": "fp",
+      "name": "数域筛离散对数（NFS-DL + Schirokauer 映射）",
+      "time": "L_p[1/3, (64/9)^{1/3}]",
+      "space": "L_p[1/3, (8/9)^{1/3}]",
+      "model": "启发式亚指数（素域 𝔽_p^* 最强经典算法，c ≈ 1.923）",
+      "highlight": false
+    },
+    {
+      "tier": 5,
+      "id": "mov-frey-ruck",
+      "group": "ec",
+      "name": "MOV / Frey–Rück Weil–Tate 配对嵌入归约",
+      "time": "L_{q^k}[1/3, c]",
+      "space": "L_{q^k}[1/3, c']",
+      "model": "配对同态归约（仅嵌入次数 k 较小的特殊曲线）",
+      "highlight": false
+    },
+    {
+      "tier": 6,
+      "id": "index-calculus",
+      "group": "fp",
+      "name": "素域有理指标演算（Rational Index Calculus）",
+      "time": "L_p[1/2, \\sqrt{2}]",
+      "space": "L_p[1/2, 1/\\sqrt{2}]",
+      "model": "启发式亚指数（二维有理重构 + 模 p-1 消元）",
+      "highlight": false
+    },
+    {
+      "tier": 7,
+      "id": "pollard-kangaroo",
+      "group": "fp",
+      "name": "Pollard Kangaroo（有界区间袋鼠捕获法）",
+      "time": "\\mathbb{E}[2\\sqrt{b - a}]",
+      "space": "O(1)",
+      "model": "随机通用群（已知指数位于区间 [a, b]）",
+      "highlight": false
+    },
+    {
+      "tier": 8,
+      "id": "pollard-rho-dl",
+      "group": "fp",
+      "name": "Pollard ρ 离散对数（区分点并行碰撞）",
+      "time": "\\mathbb{E}[\\sqrt{\\pi \\ell / 2}]",
+      "space": "O(1)",
+      "model": "随机通用群（达 Shoup–Nechaev Ω(√ℓ) 紧下界）",
+      "highlight": false
+    },
+    {
+      "tier": 8,
+      "id": "ecdlp-rho",
+      "group": "ec",
+      "name": "椭圆曲线 Pollard ρ（±P 等价类加速）",
+      "time": "\\mathbb{E}[\\sqrt{\\pi \\ell / 4}]",
+      "space": "O(1)",
+      "model": "随机通用群（普通大素数阶椭圆曲线最强经典算法）",
+      "highlight": false
+    },
+    {
+      "tier": 9,
+      "id": "bsgs",
+      "group": "fp",
+      "name": "Shanks 大步小步法（BSGS 哈希碰撞表）",
+      "time": "\\Theta(\\sqrt{\\ell})",
+      "space": "\\Theta(\\sqrt{\\ell})",
+      "model": "100% 确定性通用群（最坏情形严格上界）",
+      "highlight": false
+    },
+    {
+      "tier": 10,
+      "id": "trial-multiplication",
+      "group": "fp",
+      "name": "朴素幂枚举（Trial Multiplication）",
+      "time": "O(\\ell)",
+      "space": "O(1)",
+      "model": "100% 确定性（线性穷举基线）",
+      "highlight": false
+    }
+  ]
+}

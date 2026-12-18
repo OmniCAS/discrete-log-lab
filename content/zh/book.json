@@ -1,0 +1,133 @@
+{
+  "title": "离散对数与密钥交换体系专著",
+  "parts": [
+    {
+      "id": "foundations",
+      "title": "第一部分 · 协议地基与分解对偶",
+      "intro": "从 Diffie–Hellman 公开交换出发，厘清 DLP / CDH / DDH 假设层级，以及它与整数分解的深层代数对偶。",
+      "chapters": [
+        {
+          "kind": "article",
+          "ref": "dh-and-group-trapdoors",
+          "title": "从 Diffie–Hellman 握手到循环群单向陷门"
+        },
+        {
+          "kind": "article",
+          "ref": "factoring-dlog-duality",
+          "title": "整数分解与离散对数的结构对偶"
+        },
+        {
+          "kind": "article",
+          "ref": "subgroup-and-downgrade-attacks",
+          "title": "小子群限制、光滑阶陷阱与 Logjam 降级实录"
+        }
+      ]
+    },
+    {
+      "id": "generic-and-subgroup",
+      "title": "第二部分 · 通用群碰撞与子群分解算法",
+      "intro": "不依赖群元素的具体比特表示，仅靠群乘法黑盒与子群同态投影求解离散对数。",
+      "chapters": [
+        {
+          "kind": "algorithm",
+          "ref": "trial-multiplication",
+          "title": "朴素幂枚举与循环阶判定"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "bsgs",
+          "title": "Shanks 大步小步法（确定性时间-空间折中）"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "pollard-rho-dl",
+          "title": "Pollard ρ 离散对数与常数空间碰撞"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "pollard-kangaroo",
+          "title": "Pollard Kangaroo（有界区间袋鼠捕获法）"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "pohlig-hellman",
+          "title": "Pohlig–Hellman 素幂子群分解与 CRT 拼合"
+        },
+        {
+          "kind": "article",
+          "ref": "generic-group-lower-bounds",
+          "title": "Shoup–Nechaev 通用群下界与多目标批量折中"
+        }
+      ]
+    },
+    {
+      "id": "sieves-and-curves",
+      "title": "第三部分 · 有限域亚指数筛法与椭圆曲线障碍",
+      "intro": "当群元素可以投射回整数环或代数数域时，因子基线性代数将复杂度降至亚指数；椭圆曲线则切断了这一投射。",
+      "chapters": [
+        {
+          "kind": "algorithm",
+          "ref": "index-calculus",
+          "title": "素域指标演算与二维有理重构"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "nfs-dl",
+          "title": "数域筛离散对数（NFS-DL）与个体对数下降"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "ffs-quasi-poly",
+          "title": "小特征扩域函数域筛与准多项式坍缩"
+        },
+        {
+          "kind": "article",
+          "ref": "index-calculus-to-nfs-dl",
+          "title": "从指标演算到数域筛：光滑理想与模 ℓ 稀疏消元"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "ecdlp-rho",
+          "title": "椭圆曲线离散对数（ECDLP）与自同构加速"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "mov-frey-ruck",
+          "title": "MOV / Frey–Rück 双线性配对嵌入归约"
+        },
+        {
+          "kind": "algorithm",
+          "ref": "anomalous-smart",
+          "title": "Smart–Satoh–Araki 反常曲线 p-进形式群对数"
+        },
+        {
+          "kind": "article",
+          "ref": "elliptic-curves-and-pairings",
+          "title": "为什么普通椭圆曲线挡住了指标演算？"
+        }
+      ]
+    },
+    {
+      "id": "quantum-and-pq",
+      "title": "第四部分 · 量子二维隐子群与后量子迁移",
+      "intro": "二维量子傅里叶干涉抹平了有限域与椭圆曲线的经典差距，驱动 TLS 1.3 向混合后量子密钥交换演进。",
+      "chapters": [
+        {
+          "kind": "algorithm",
+          "ref": "shor-2d-dlog",
+          "title": "量子 Shor 二维隐子群（2D-QFT 与 Regev 格规约）"
+        },
+        {
+          "kind": "article",
+          "ref": "quantum-2d-hsp-simulation",
+          "title": "二维量子隐子群的经典 GPU / Julia 状态模拟极限"
+        },
+        {
+          "kind": "article",
+          "ref": "tls-and-pq-migration",
+          "title": "从 FFDHE 到 X25519 再到后量子混合密钥交换"
+        }
+      ]
+    }
+  ]
+}
