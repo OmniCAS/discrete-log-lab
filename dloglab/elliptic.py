@@ -4,11 +4,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 import time
-from typing import Any
+from typing import Any, Optional, Tuple
 
 from .number_theory import multiplicative_order, solve_linear_congruence
 
-Point = tuple[int, int] | None  # None represents the point at infinity O
+Point = Optional[Tuple[int, int]]  # None represents the point at infinity O
 
 
 @dataclass(frozen=True)
