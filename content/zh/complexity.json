@@ -73,6 +73,17 @@
       "highlight": false
     },
     {
+      "tier": 6,
+      "id": "ec-l-half-2026",
+      "href": "#/read/elliptic-curves-and-pairings",
+      "group": "ec",
+      "name": "Kaiyi Zhang (2026.12 预印本) 椭圆网 + 格高斯和一般 ECDLP",
+      "time": "L_q[1/2, \\sqrt{12}]",
+      "space": "2^{O(\\sqrt{n})} Y^2",
+      "model": "未经同行评审的确定性单带预印本（256 位约 2^151 步，远慢于 Pollard ρ 的 2^128，无现实威胁）",
+      "highlight": false
+    },
+    {
       "tier": 7,
       "id": "pollard-kangaroo",
       "group": "fp",

@@ -73,6 +73,17 @@
       "highlight": false
     },
     {
+      "tier": 6,
+      "id": "ec-l-half-2026",
+      "href": "#/read/elliptic-curves-and-pairings",
+      "group": "ec",
+      "name": "Kaiyi Zhang (Dec 2026 Preprint) Elliptic-Net + Lattice Gaussian-Sum ECDLP",
+      "time": "L_q[1/2, \\sqrt{12}]",
+      "space": "2^{O(\\sqrt{n})} Y^2",
+      "model": "Unreviewed deterministic single-tape preprint (~2^151 ops at 256-bit vs Pollard rho 2^128; galactic constant, no practical threat)",
+      "highlight": false
+    },
+    {
       "tier": 7,
       "id": "pollard-kangaroo",
       "group": "fp",

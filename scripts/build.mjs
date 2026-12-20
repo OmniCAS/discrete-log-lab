@@ -47,16 +47,17 @@ export async function buildSite() {
   await fs.rm(dist, {recursive: true, force: true});
   await copyDir(path.join(root, 'web'), dist);
 
-  const [config, formalization, problems, zh, en] = await Promise.all([
+  const [config, formalization, problems, benchmarks, zh, en] = await Promise.all([
     readJSON('site.config.json'),
     readJSON('lean/docs/formalization.json'),
     readJSON('content/problems.json'),
+    readJSON('content/benchmarks.json'),
     loadLangPack('zh'),
     loadLangPack('en'),
   ]);
 
   const comments = commentConfig(process.env.CHATCOMMENT_API || '', process.env.CHATCOMMENT_SITE || '');
-  const data = {config, formalization, problems, comments, zh, en};
+  const data = {config, formalization, problems, benchmarks, comments, zh, en};
 
   await fs.writeFile(path.join(dist, 'data.json'), JSON.stringify(data));
   const pages = commentPages(bookModel({...zh, config}));

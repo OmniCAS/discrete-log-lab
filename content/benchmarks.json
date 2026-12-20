@@ -1,0 +1,323 @@
+{
+  "measuredAt": "2026-12-20T15:12:01Z",
+  "python": "3.12.13",
+  "host": "x86_64 · Python 3.12 (reference implementation)",
+  "curves": {
+    "ec20": {
+      "bits": 20,
+      "p": 524341,
+      "a": 0,
+      "b": 22,
+      "order": 525583,
+      "P": [
+        3,
+        524334
+      ],
+      "Q": [
+        167834,
+        181385
+      ],
+      "k": 194472
+    },
+    "ec26": {
+      "bits": 26,
+      "p": 33554527,
+      "a": 0,
+      "b": 12,
+      "order": 33543067,
+      "P": [
+        3,
+        12374948
+      ],
+      "Q": [
+        11591067,
+        28751230
+      ],
+      "k": 12410941
+    }
+  },
+  "bandMeta": [
+    {
+      "id": "fp20",
+      "group": "fp",
+      "zh": "𝔽_p* 20位安全素数",
+      "en": "𝔽_p* 20-bit Safe Prime"
+    },
+    {
+      "id": "fp24",
+      "group": "fp",
+      "zh": "𝔽_p* 24位安全素数",
+      "en": "𝔽_p* 24-bit Safe Prime"
+    },
+    {
+      "id": "fp32",
+      "group": "fp",
+      "zh": "𝔽_p* 32位安全素数",
+      "en": "𝔽_p* 32-bit Safe Prime"
+    },
+    {
+      "id": "fp40",
+      "group": "fp",
+      "zh": "𝔽_p* 40位安全素数",
+      "en": "𝔽_p* 40-bit Safe Prime"
+    },
+    {
+      "id": "smooth32",
+      "group": "fp",
+      "zh": "𝔽_p* 32位光滑阶陷阱",
+      "en": "𝔽_p* 32-bit Smooth Trap"
+    },
+    {
+      "id": "int64",
+      "group": "fp",
+      "zh": "𝔽_p* 64位区间(2³⁰)",
+      "en": "𝔽_p* 64-bit Span (2³⁰)"
+    },
+    {
+      "id": "ec20",
+      "group": "ec",
+      "zh": "E(𝔽_p) 20位素阶曲线",
+      "en": "E(𝔽_p) 20-bit Prime EC"
+    },
+    {
+      "id": "ec26",
+      "group": "ec",
+      "zh": "E(𝔽_p) 26位素阶曲线",
+      "en": "E(𝔽_p) 26-bit Prime EC"
+    },
+    {
+      "id": "ec_anom",
+      "group": "ec",
+      "zh": "E(𝔽_p) 反常曲线 #E=p",
+      "en": "E(𝔽_p) Anomalous #E=p"
+    }
+  ],
+  "methodOrder": [
+    {
+      "id": "anomalous-smart",
+      "group": "ec",
+      "zh": "Smart p-进反常攻击",
+      "en": "Smart p-adic Anomalous",
+      "complexity": "O((\\log p)^3)"
+    },
+    {
+      "id": "pohlig-hellman",
+      "group": "fp",
+      "zh": "Pohlig–Hellman 子群分解",
+      "en": "Pohlig–Hellman",
+      "complexity": "O(\\sum e_i \\sqrt{q_i})"
+    },
+    {
+      "id": "index-calculus",
+      "group": "fp",
+      "zh": "有理指标演算 (Index Calculus)",
+      "en": "Rational Index Calculus",
+      "complexity": "L_p[1/2, \\sqrt{2}]"
+    },
+    {
+      "id": "pollard-kangaroo",
+      "group": "fp",
+      "zh": "Pollard Kangaroo 袋鼠法",
+      "en": "Pollard Kangaroo",
+      "complexity": "\\mathbb{E}[2\\sqrt{b-a}]"
+    },
+    {
+      "id": "bsgs",
+      "group": "all",
+      "zh": "Shanks BSGS (𝔽_p* & E)",
+      "en": "Shanks BSGS (𝔽_p* & E)",
+      "complexity": "\\Theta(\\sqrt{\\ell})"
+    },
+    {
+      "id": "pollard-rho-dl",
+      "group": "fp",
+      "zh": "Pollard ρ (𝔽_p*)",
+      "en": "Pollard ρ (𝔽_p*)",
+      "complexity": "\\Theta(\\sqrt{\\pi\\ell/2})"
+    },
+    {
+      "id": "ecdlp-rho",
+      "group": "ec",
+      "zh": "椭圆曲线 Pollard ρ",
+      "en": "EC Pollard ρ",
+      "complexity": "\\Theta(\\sqrt{\\pi\\ell/4})"
+    },
+    {
+      "id": "trial-multiplication",
+      "group": "fp",
+      "zh": "线性暴力试乘",
+      "en": "Trial Multiplication",
+      "complexity": "O(\\ell)"
+    }
+  ],
+  "bands": {
+    "fp20": {
+      "trial-multiplication": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 55.115,
+        "medianOps": 618234
+      },
+      "bsgs": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 0.221,
+        "medianOps": 1587
+      },
+      "pollard-rho-dl": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 0.975,
+        "medianOps": 3492
+      },
+      "pohlig-hellman": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 1.035,
+        "medianOps": 3548
+      },
+      "index-calculus": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 1.377,
+        "medianOps": 109
+      }
+    },
+    "fp24": {
+      "bsgs": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 1.154,
+        "medianOps": 6928
+      },
+      "pollard-rho-dl": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 6.262,
+        "medianOps": 21627
+      },
+      "pohlig-hellman": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 1.923,
+        "medianOps": 6863
+      },
+      "index-calculus": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 4.078,
+        "medianOps": 259
+      }
+    },
+    "fp32": {
+      "bsgs": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 27.465,
+        "medianOps": 98383
+      },
+      "pollard-rho-dl": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 36.324,
+        "medianOps": 93165
+      },
+      "index-calculus": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 19.999,
+        "medianOps": 495
+      }
+    },
+    "fp40": {
+      "bsgs": {
+        "ok": 0,
+        "runs": 1,
+        "medianMs": null,
+        "medianOps": null
+      },
+      "index-calculus": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 238.296,
+        "medianOps": 3143
+      }
+    },
+    "smooth32": {
+      "bsgs": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 24.727,
+        "medianOps": 104651
+      },
+      "pohlig-hellman": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 0.505,
+        "medianOps": 94
+      },
+      "index-calculus": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 49.845,
+        "medianOps": 1388
+      }
+    },
+    "int64": {
+      "pollard-kangaroo": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 56.638,
+        "medianOps": 170276
+      }
+    },
+    "ec20": {
+      "bsgs": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 1.352,
+        "medianOps": 994
+      },
+      "ecdlp-rho": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 2.81,
+        "medianOps": 1871
+      }
+    },
+    "ec26": {
+      "bsgs": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 11.816,
+        "medianOps": 7935
+      },
+      "ecdlp-rho": {
+        "ok": 3,
+        "runs": 3,
+        "medianMs": 21.952,
+        "medianOps": 13817
+      }
+    },
+    "ec_anom": {
+      "anomalous-smart": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 0.099,
+        "medianOps": 20
+      },
+      "bsgs": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 0.061,
+        "medianOps": 44
+      },
+      "ecdlp-rho": {
+        "ok": 5,
+        "runs": 5,
+        "medianMs": 0.124,
+        "medianOps": 83
+      }
+    }
+  }
+}

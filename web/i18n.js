@@ -44,6 +44,7 @@ export function localizedData(raw, targetLang = lang) {
     config: raw.config,
     formalization: raw.formalization,
     problems: raw.problems,
+    benchmarks: raw.benchmarks,
     comments: raw.comments,
     ...pack,
   };
